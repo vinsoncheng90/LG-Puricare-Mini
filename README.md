@@ -1,17 +1,46 @@
-# PuriCare Mini Web — V1.18
+# PuriCare Mini Web
 
-## 執行方式（不需要 Python）
-1. Windows 10/11 開啟藍牙，使用最新版 Chrome 或 Edge。
+LG PuriCare Mini 的非官方網頁控制與資訊顯示工具，透過 Web Bluetooth 與設備通訊。
+
+## 線上使用（GitHub Pages）
+
+1. 使用支援 Web Bluetooth 的最新版 **Google Chrome 或 Microsoft Edge**。
+2. 開啟部署完成後的 GitHub Pages 網址（網址通常以 `https://` 開頭）。
+3. 開啟電腦或手機的藍牙功能。
+4. 按下頁面上的「連接清淨機」，並在瀏覽器裝置選擇視窗中選取 PuriCare Mini。
+5. 首次使用時，請依瀏覽器提示授權藍牙裝置存取權限。
+
+**注意事項**
+- Web Bluetooth 需要安全來源（HTTPS 或 localhost）；GitHub Pages 提供的 HTTPS 網址符合此條件。
+- Web Bluetooth 的支援情況會依瀏覽器與作業系統而異。建議優先使用最新版桌面版 Chrome 或 Edge。
+- 網頁必須保持開啟，且瀏覽器需允許此頁面使用藍牙。電腦進入睡眠、瀏覽器關閉或藍牙中斷時，設備連線可能中止。
+- 天氣資訊需要網際網路連線；定位功能需由使用者授權。若不允許定位，可改用頁面中的縣市選單。
+- GitHub Pages 只負責提供靜態網頁，不會執行 PowerShell、Python、Node.js 等伺服器程式。
+
+## 部署到 GitHub Pages
+
+1. 將網站所需檔案（至少包含 `index.html`、JavaScript、CSS，以及程式使用的其他資源）放入 GitHub 儲存庫。
+2. 確認 `index.html` 位於準備發布的資料夾根目錄；若要從 `docs` 資料夾發布，則應放在 `docs/index.html`。
+3. 進入 GitHub 儲存庫的 **Settings → Pages**。
+4. 在 **Build and deployment** 中選擇 **Deploy from a branch**。
+5. 選擇發布分支（例如 `main`）及資料夾（`/(root)` 或 `/docs`），按下 **Save**。
+6. 等待 GitHub Pages 部署完成，再使用 Settings → Pages 顯示的網址開啟網站。
+
+若專案使用相對路徑載入 CSS、JavaScript、圖片或其他檔案，請確認路徑能在 GitHub Pages 的專案網址下正常運作。若網站部署後出現空白頁或資源載入失敗，請先檢查瀏覽器開發者工具中的 404 錯誤與檔案路徑。
+
+## 本機執行（Windows 10/11）
+
+1. 開啟電腦藍牙，使用最新版 Chrome 或 Edge。
 2. 將 ZIP 完整解壓縮到資料夾。
 3. 雙擊 `start_server.bat`。
 4. 瀏覽器會自動開啟 `http://localhost:8000/`。
 5. 按「連接清淨機」，選擇 PuriCare Mini。
 6. 連線後，程式會自動選擇 UART TX（`6a400002-b5a3-f393-e0a9-e50e24dcca9e`）作為控制寫入目標。
-7. 使用完畢後，關閉黑色 PowerShell 視窗即可停止伺服器。
+7. 使用完畢後，關閉 PowerShell 視窗即可停止伺服器。
 
-本版使用 Windows 內建 PowerShell 與 .NET TCP Listener 提供本機靜態網頁服務，不需要安裝 Python、Node.js 或額外套件。若連接埠 8000 已被占用，請先關閉其他使用該連接埠的本機伺服器，再重新執行。
+本機啟動使用 Windows 內建 PowerShell 與 .NET TCP Listener 提供靜態網頁服務，不需要安裝 Python、Node.js 或額外套件。若連接埠 8000 已被占用，請先關閉其他使用該連接埠的本機伺服器。
 
-也可以直接雙擊 `index.html` 預覽介面；但藍牙連線請使用 `start_server.bat` 開啟的 localhost 網址。Web Bluetooth 需要安全來源（localhost 或 HTTPS），且需使用支援 Web Bluetooth 的最新版 Chrome 或 Edge。
+也可以直接雙擊 `index.html` 預覽介面，但通常無法透過 `file://` 來源使用 Web Bluetooth；需要藍牙功能時，請使用 GitHub Pages 的 HTTPS 網址或 `start_server.bat` 開啟的 localhost 網址。
 
 ## V1.15 更新
 - 修正高速模式為 `ID_FAN=506, value=4`。
