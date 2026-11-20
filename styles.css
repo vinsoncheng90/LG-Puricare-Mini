@@ -1,0 +1,313 @@
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#24312c;font:14px "Microsoft JhengHei",Arial,sans-serif}.wrap{max-width:1280px;margin:auto;padding:28px}header,.brand,.heading,.panelhead{display:flex;align-items:center;justify-content:space-between}.brand{justify-content:flex-start;gap:12px}.lg{background:#c72b36;color:white;border-radius:50%;width:42px;height:42px;display:grid;place-items:center}strong{font-size:21px}strong span{font-weight:400;color:#718078}small{display:block;color:#89958f;font-size:10px;letter-spacing:1.5px}header small{margin-top:4px}.pill,.tag{background:#e9efec;border-radius:30px;padding:8px 13px;color:#718078;font-size:11px}.hero{margin:25px 0;background:linear-gradient(110deg,#fff,#e8f2ee);border:1px solid #e2ebe6;border-radius:18px;padding:35px;display:flex;justify-content:space-between;align-items:center;min-height:230px}.hero h1{font-size:30px;margin:12px 0}.hero p,.hint,.placeholder p{color:#84918a;font-size:12px;line-height:1.7}button{border:0;border-radius:8px;padding:11px 16px;background:#28745f;color:white;cursor:pointer;font-weight:600}button:disabled{opacity:.4;cursor:not-allowed}.hero button+button,.columns button{background:#edf2ef;color:#456056}.orb{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#fff,#c9e0d5);color:#28745f;font-size:25px;font-weight:bold;margin-right:8%}.heading{margin:25px 2px 12px}.heading h2,.panel h2{margin:4px 0;font-size:18px}.heading>span{font-size:12px;color:#839089}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.metrics article,.panel{background:white;border:1px solid #e3ebe7;border-radius:15px;padding:20px}.metrics small{letter-spacing:0}.metrics b{display:block;font-size:32px;margin:10px 0 4px}.metrics i{font-size:12px;font-style:normal;color:#829087}.metrics p{font-size:10px;color:#93a098;margin:0}.columns{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:15px 0}.panelhead{margin-bottom:14px}.tag{font-size:10px}.green{background:#e6f2eb;color:#367b61}.placeholder{text-align:center;padding:25px 15px 12px}.placeholder b{font-size:13px}.placeholder p{max-width:440px;margin:8px auto}.chips{text-align:center}.chips button{margin:4px;font-size:10px}label{display:block;font-size:11px;font-weight:bold;margin:18px 0 7px}input{width:100%;padding:11px;border:1px solid #dce7e1;border-radius:8px}.hint{font-size:10px}.summary{padding:10px;background:#f5f8f6;border-radius:8px;color:#78877f;font-size:10px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:11px}th{text-align:left;background:#f5f8f6;color:#839088;padding:11px}td{padding:11px;border-bottom:1px solid #eef2ef;color:#53625a}.empty{text-align:center;color:#98a39d;padding:25px}.clear{background:none;color:#85928b;padding:4px;font-size:11px}#log{max-height:140px;overflow:auto;color:#65736b;font-size:11px}#log p{border-bottom:1px solid #eff2f0;padding:7px}footer{text-align:center;color:#a0aaa4;font-size:9px;letter-spacing:2px;padding:22px}@media(max-width:800px){.wrap{padding:15px}.metrics{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}.orb{display:none}}
+textarea{width:100%;padding:11px;border:1px solid #dce7e1;border-radius:8px;font:12px Consolas,monospace;resize:vertical;color:#34443c} .mini{padding:7px 9px;margin:2px;font-size:10px;white-space:nowrap}.tablewrap{overflow:auto}td{vertical-align:middle}#writeHex{font-family:Consolas,monospace}.panel .hint{margin-top:8px}
+
+.control-group{padding:12px 0;border-bottom:1px solid #edf2ef}.control-group>b{display:block;font-size:12px;margin-bottom:10px;color:#53625a}.control-buttons{display:flex;gap:8px;flex-wrap:wrap}.control-buttons button{min-width:68px}.control-buttons .secondary{background:#edf2ef;color:#456056}.control-group:last-of-type{border-bottom:0}
+.control-buttons select{min-width:90px;padding:10px 12px;border:1px solid #dce7e1;border-radius:8px;background:#fff;color:#34443c;font:inherit}
+
+.filter-alert{margin-top:7px!important;color:#438264!important;font-weight:700}.filter-alert.warning{color:#b54736!important}
+
+/* V1.18：除錯面板隱藏後，設備控制面板改為單欄滿版。 */
+.columns{grid-template-columns:1fr}
+
+/* V1.18：精簡總覽，六張資訊卡固定三欄；控制按鈕以按下狀態清楚標示目前選項。 */
+.metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.metrics article{padding:13px 16px;min-height:104px}
+.metrics b{font-size:27px;margin:6px 0 2px}
+.metrics p{line-height:1.45}
+.hero{min-height:0;padding:20px 28px;margin:16px 0}
+.hero h1{font-size:25px;margin:7px 0}
+.hero p{margin:5px 0 12px}
+.orb{width:108px;height:108px;font-size:21px}
+.heading{margin:14px 2px 9px}
+.columns{margin:10px 0}
+.columns>.panel{padding:16px 18px}
+.control-group{padding:8px 0}
+.control-group>b{margin-bottom:7px}
+.control-buttons button{min-width:92px;transition:background-color .12s ease,box-shadow .12s ease,transform .12s ease}
+.control-buttons button.active,
+.control-buttons button[aria-pressed="true"]{background:#176b52!important;color:#fff!important;box-shadow:inset 0 0 0 2px #0d513d,0 2px 7px #176b5230;transform:translateY(1px)}
+.control-buttons button:focus-visible{outline:3px solid #9acbb7;outline-offset:2px}
+#turboStatus{margin:7px 0 0;padding:7px 9px;background:#f5f8f6;border-radius:7px}
+footer{padding:10px}
+@media(max-width:800px){
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero{padding:18px}
+  .orb{display:none}
+}
+@media(min-width:801px) and (min-height:720px){
+  .wrap{padding-top:18px;padding-bottom:12px}
+}
+
+.filter-reset{margin-top:9px;padding:8px 11px;font-size:11px;background:#edf2ef;color:#456056;border:1px solid #dce7e1}.filter-reset:hover{background:#e2ece6}#filterResetNote{font-size:10px;margin:5px 0 0}
+
+
+/* V1.21：PM 分級與整體空氣品質 */
+.overall-air{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:12px 0 10px;padding:15px 18px;background:#fff;border:1px solid #e3ebe7;border-radius:15px}
+.overall-air h2{font-size:16px;margin:4px 0}
+.overall-air>div{min-width:0}
+.overall-air>p:last-child{max-width:430px;margin:0;color:#839089;font-size:11px;line-height:1.6}
+.overall-value{display:inline-block;margin:2px 0 0;padding:5px 12px;border-radius:30px;background:#eef2ef;color:#718078;font-size:17px;font-weight:800}
+.pm-level{margin:7px 0 0!important;font-size:12px!important;font-weight:800;color:#718078!important}
+.pm-card{transition:border-color .15s ease,background .15s ease}
+.pm-card.good{border-color:#a8d5b7;background:#fbfffc}.pm-card.normal{border-color:#ead79b;background:#fffefa}.pm-card.bad{border-color:#edc19b;background:#fffdf9}.pm-card.verybad{border-color:#e5aaaa;background:#fffafa}
+.pm-card.good .pm-level,.overall-value.good{color:#26784c!important}.pm-card.normal .pm-level,.overall-value.normal{color:#967019!important}.pm-card.bad .pm-level,.overall-value.bad{color:#b45b20!important}.pm-card.verybad .pm-level,.overall-value.verybad{color:#b33131!important}
+.grade-details{margin-top:9px;border-top:1px solid #edf2ef;padding-top:7px}
+.grade-details summary{cursor:pointer;color:#587368;font-size:10px;font-weight:700;list-style-position:inside}
+.grade-list{padding:5px 2px 0}.grade-list p{font-size:10px!important;color:#637168!important;margin:5px 0!important}.grade-list small{font-size:9px;letter-spacing:0}
+@media(max-width:520px){.overall-air{align-items:flex-start;flex-direction:column;gap:7px}.overall-air>p:last-child{max-width:none}}
+
+
+/* V1.22：精緻化空氣品質卡片與「目前所在區間」標示 */
+.overall-air{position:relative;overflow:hidden;padding:19px 22px;border:1px solid #dcebe3;background:linear-gradient(115deg,#ffffff 0%,#f1f8f4 62%,#e7f3ed 100%);box-shadow:0 8px 24px rgba(28,83,59,.07)}
+.overall-air:after{content:"AIR";position:absolute;right:22px;top:50%;transform:translateY(-50%);font-size:48px;font-weight:900;letter-spacing:5px;color:rgba(34,112,80,.055);pointer-events:none}
+.overall-air>div,.overall-air>p{position:relative;z-index:1}
+.overall-air h2{font-size:17px;letter-spacing:.02em}
+.overall-value{margin-top:5px;padding:7px 17px;border-radius:12px;font-size:19px;box-shadow:inset 0 0 0 1px currentColor;background:#f1f5f2}
+.overall-value.good{background:#e8f6ed}.overall-value.normal{background:#fff5d9}.overall-value.bad{background:#fff0e3}.overall-value.verybad{background:#ffebeb}
+.pm-card{position:relative;overflow:hidden;box-shadow:0 5px 18px rgba(24,67,48,.045)}
+.pm-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#a8d5b7;opacity:.9}
+.pm-card.normal:before{background:#e2c45e}.pm-card.bad:before{background:#e69a58}.pm-card.verybad:before{background:#dc7777}
+.pm-card>small:first-child{font-size:11px;font-weight:800;letter-spacing:1.2px;color:#718078}
+.pm-card>b{font-size:30px!important;letter-spacing:-.7px}
+.grade-details{margin-top:12px!important;padding-top:10px!important;border-top:1px solid rgba(67,105,84,.13)!important}
+.grade-details summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;padding:8px 10px;border-radius:10px;background:#f3f7f4;color:#315f4c;font-size:11px;transition:background .15s ease}
+.grade-details summary::-webkit-details-marker{display:none}
+.grade-details summary:after{content:"＋";font-size:14px;font-weight:800;color:#4c8268}
+.grade-details[open] summary:after{content:"－"}
+.grade-details summary:hover{background:#eaf3ed}
+.summary-current{margin-left:auto;color:#72847a;font-size:9px;font-weight:700;text-align:right}
+.grade-list{margin-top:9px;padding:10px!important;border:1px solid #e7eee9;border-radius:12px;background:linear-gradient(145deg,#fbfdfb,#f5f9f6)}
+.grade-list-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;color:#3b5949;font-size:11px}
+.grade-list-head small{font-size:9px;letter-spacing:0}
+.grade-row{display:grid;grid-template-columns:10px 1fr auto auto;align-items:center;gap:7px;padding:8px 9px;margin:5px 0;border:1px solid transparent;border-radius:9px;background:#fff;color:#607168;font-size:10px;transition:all .16s ease}
+.grade-dot{width:8px;height:8px;border-radius:50%;background:#22c55e}
+.grade-row:nth-of-type(2) .grade-dot{background:#facc15}.grade-row:nth-of-type(3) .grade-dot{background:#f97316}.grade-row:nth-of-type(4) .grade-dot{background:#ef4444}
+.grade-name{font-weight:750}.grade-range{color:#84928a;font-variant-numeric:tabular-nums}
+.grade-current{display:none;padding:3px 6px;border-radius:20px;background:#e5f3e9;color:#28764d;font-size:9px;font-weight:800;white-space:nowrap}
+.grade-row.current{border-color:#80bd96;background:#eaf7ee;box-shadow:0 2px 8px rgba(38,120,76,.09);color:#236b45}
+.grade-row.current .grade-range{color:#397a54;font-weight:750}
+.grade-row.current .grade-current{display:inline-block}
+.grade-row.current .grade-dot{box-shadow:0 0 0 3px rgba(70,157,101,.15)}
+.grade-unit{display:block;margin-top:8px!important;text-align:right;color:#95a199;font-size:9px!important;letter-spacing:0!important}
+@media(max-width:520px){.overall-air{padding:15px 16px}.overall-air:after{font-size:36px;right:14px}.grade-row{grid-template-columns:9px 1fr auto;gap:6px}.grade-current{grid-column:2/4;justify-self:start}.summary-current{font-size:8px}.grade-list{padding:8px!important}}
+
+/* V1.24：精簡濾網壽命資訊，百分比與時間數值採一致字級及顏色 */
+.filter-card{position:relative;overflow:hidden;border-color:#dcebe3!important;background:linear-gradient(145deg,#fff 0%,#f5faf6 100%)!important;box-shadow:0 6px 20px rgba(28,83,59,.06)}
+.filter-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#63ad7b}
+.filter-card-head{display:flex;align-items:center;justify-content:space-between}
+.filter-card-head small{font-weight:800;letter-spacing:.2px;color:#718078}
+.filter-status-dot{width:9px;height:9px;border-radius:50%;background:#70b982;box-shadow:0 0 0 4px rgba(112,185,130,.13)}
+.filter-main-label{margin-top:16px;color:#718078;font-size:12px;font-weight:700}
+.filter-percent-line{display:flex;align-items:baseline;gap:9px;margin:5px 0 10px}
+.filter-percent-line>b{display:flex;align-items:baseline;gap:4px;margin:0!important;font-size:20px!important;line-height:1.3;letter-spacing:0;color:#34483c!important;font-weight:750;font-variant-numeric:tabular-nums}
+.filter-percent-line>b i{font-size:10px;font-style:normal;font-weight:500;color:#829087;margin:0}
+.filter-time-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:8px}
+.filter-time-grid>div{padding:10px 11px;border:1px solid #e7eee9;border-radius:10px;background:rgba(255,255,255,.8)}
+.filter-time-grid small{font-size:9px;letter-spacing:.2px;color:#87948c}
+.filter-time-grid strong{display:flex;align-items:baseline;gap:4px;margin-top:5px;font-size:20px;color:#34483c;font-variant-numeric:tabular-nums}
+.filter-time-grid strong i{font-size:10px;font-style:normal;font-weight:500;color:#829087}
+.filter-card .filter-alert{margin-top:9px!important;font-size:11px!important}
+.filter-card .filter-reset{margin-top:12px}
+@media(max-width:520px){.filter-time-grid{gap:7px}.filter-time-grid>div{padding:9px}}
+
+
+/* V1.25：剩餘壽命百分比提升至 PM 數值同級；時間資訊改為次要層級 */
+.filter-main-label{margin-top:13px;font-size:11px}
+.filter-percent-line{margin:4px 0 12px}
+.filter-percent-line>b{font-size:30px!important;line-height:1.2;font-weight:750;color:#24312c!important}
+.filter-percent-line>b i{font-size:13px;color:#718078}
+.filter-time-grid{gap:8px;margin-top:5px}
+.filter-time-grid>div{padding:8px 10px;background:rgba(255,255,255,.58);border-color:#edf1ee}
+.filter-time-grid small{font-size:9px;color:#89958f}
+.filter-time-grid strong{font-size:14px;font-weight:600;color:#718078;margin-top:3px;gap:3px}
+.filter-time-grid strong i{font-size:9px;color:#98a39d}
+@media(max-width:520px){.filter-percent-line>b{font-size:30px!important}.filter-time-grid>div{padding:8px}}
+
+/* V1.27：兩台同名 PuriCare Mini 的設備選擇 */
+
+
+/* V1.29：縮小「污染程度標準」標題，降低視覺存在感 */
+.grade-list-head{font-size:14px!important;line-height:1.4}
+.grade-list-head>b{font-size:14px!important;font-weight:600!important;font-family:inherit}
+
+/* 六格感測卡片標題統一 14px */
+.pm-card>small:first-child{font-size:14px!important}
+
+/* 指定資訊卡標題：電量、運轉模式、濾網壽命，統一 14px */
+article:has(#battery)>small,
+article:has(#mode)>small,
+.filter-card-head>small{font-size:14px!important}
+
+
+/* V1.30：電量與運轉模式卡片；僅在 BLE 真正連線後套用狀態色。 */
+.device-state-card{position:relative;isolation:isolate;overflow:hidden;min-height:148px;border:1px solid #e2e9e5!important;background:linear-gradient(135deg,#fff 0%,#f7f9f8 100%)!important;transition:background .28s ease,border-color .28s ease,box-shadow .28s ease}
+.device-state-card:after{content:"";position:absolute;z-index:-1;width:190px;height:190px;right:-80px;bottom:-120px;border:1px solid rgba(115,132,122,.10);border-radius:50%;box-shadow:0 0 0 22px rgba(115,132,122,.035),0 0 0 48px rgba(115,132,122,.025);pointer-events:none}
+.device-card-head{display:flex;align-items:center;justify-content:space-between}
+.device-card-head>small{font-size:11px;font-weight:800;letter-spacing:.5px;color:#718078}
+.device-card-icon{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:#eef2ef;color:#87948c;font-size:18px}
+.battery-main{display:flex;align-items:center;gap:13px;margin:8px 0 10px}
+.battery-main>b{font-size:31px!important;line-height:1;color:#58655e;letter-spacing:-1px}
+.battery-main>b i{font-size:15px;font-style:normal}
+.device-state-card>p{margin:8px 0 0;color:#89958e;font-size:10px;line-height:1.5}
+.mode-main{display:flex;align-items:center;gap:13px;margin:9px 0 0}
+.mode-main>b,.mode-main>div>b{font-size:23px!important;color:#59665f}
+.mode-main>div>p{margin:3px 0 0;color:#7f8c84;font-size:11px}
+.mode-glyph{width:58px;height:58px;display:grid;place-items:center;border:2px solid #dce4df;border-radius:50%;color:#78877e;font-size:27px;font-weight:850}
+.device-state-card .mode-footnote{margin-top:8px}
+.device-state-card.is-connected{box-shadow:0 7px 20px rgba(30,91,64,.07)}
+.battery-card.is-connected{border-color:#b9e3cf!important;background:linear-gradient(125deg,#f5fffa 0%,#e6f8ef 58%,#d6f1e5 100%)!important}
+.battery-card.is-connected .device-card-icon{background:#d8f2e4;color:#16865b}
+.battery-card.is-connected .battery-main>b{color:#08764f}
+.battery-card[data-level="low"].is-connected{background:linear-gradient(125deg,#fffaf4,#fff0df)!important;border-color:#f0d2a8!important}
+.battery-card[data-level="low"].is-connected .battery-main>b{color:#b46a20}
+.mode-card.is-connected{border-color:#b8dcf5!important;background:linear-gradient(125deg,#f5fbff 0%,#e6f4ff 58%,#d8edff 100%)!important}
+.mode-card.is-connected .device-card-icon{background:#dcefff;color:#287db8}
+.mode-card.is-connected .mode-glyph{border-color:#68b8ed;color:#176da8;background:#f7fcff;box-shadow:0 0 0 5px rgba(76,166,225,.08)}
+.mode-card[data-mode="low"].is-connected{background:linear-gradient(125deg,#f5fbff,#e8f3ff)!important}
+.mode-card[data-mode="high"].is-connected,.mode-card[data-mode="turbo"].is-connected{background:linear-gradient(125deg,#fff9f2,#ffeddc)!important;border-color:#f1d2ad!important}
+.mode-card[data-mode="high"].is-connected .mode-glyph,.mode-card[data-mode="turbo"].is-connected .mode-glyph{border-color:#e7a45d;color:#b66b25;background:#fffaf4}
+.mode-card[data-mode="auto"].is-connected .mode-glyph{border-color:#68b8ed;color:#176da8}
+@media(max-width:520px){.battery-main{gap:8px}.battery-main>b{font-size:27px!important}.mode-glyph{width:50px;height:50px}}
+
+
+/* V1.35：設備控制區加入柔和的空氣流動背景，控制項維持清晰易讀。 */
+.device-control-panel{position:relative;isolation:isolate;overflow:hidden;border:1px solid #d8e9e1!important;background:linear-gradient(125deg,#f7fcf9 0%,#edf7f1 52%,#e4f1eb 100%)!important;box-shadow:0 8px 24px rgba(35,91,65,.07)}
+.device-control-panel:before{content:"";position:absolute;z-index:-1;width:260px;height:260px;right:-105px;top:-145px;border-radius:50%;border:1px solid rgba(59,139,101,.13);box-shadow:0 0 0 22px rgba(59,139,101,.045),0 0 0 48px rgba(59,139,101,.03),0 0 0 76px rgba(59,139,101,.02);pointer-events:none}
+.device-control-panel:after{content:"AIR FLOW";position:absolute;z-index:-1;right:22px;bottom:12px;color:rgba(45,117,82,.055);font-size:27px;font-weight:900;letter-spacing:4px;pointer-events:none}
+.device-control-panel .panelhead,.device-control-panel .control-group,.device-control-panel>.hint{position:relative;z-index:1}
+.device-control-panel .panelhead h2{color:#294c3a}
+.device-control-panel .tag.green{background:#dcefe3;color:#347452}
+.device-control-panel .control-group{margin-top:12px;padding:13px 4px;border:0;border-bottom:1px solid rgba(92,143,111,.20);border-radius:0;background:transparent;box-shadow:none}
+.device-control-panel .control-group>b{display:block;margin-bottom:10px;color:#426b53;font-size:12px}
+.device-control-panel .control-buttons{gap:8px}
+.device-control-panel .control-buttons button{box-shadow:0 2px 7px rgba(29,91,61,.08)}
+.device-control-panel .control-buttons button.secondary{background:#e7f0ea;color:#426b53}
+.device-control-panel .hint{color:#71877a}
+@media(max-width:520px){.device-control-panel{padding:16px!important}.device-control-panel:after{font-size:20px;right:14px}}
+
+/* V1.36: remove white inset boxes from device controls; use one continuous sage surface */
+.device-control-panel .control-group:last-of-type{border-bottom:0}
+.device-control-panel .control-group + .control-group{margin-top:5px}
+
+/* V1.37: unify battery/mode and device-control section label typography */
+.device-card-head>small{font-size:14px!important}
+.device-control-panel .control-group>b{font-size:14px!important}
+.device-control-panel .panelhead .tag{font-size:14px!important}
+
+
+/* V1.38：在設備連線區加入即時天氣與定位／縣市切換 */
+.weather-widget{width:min(390px,42%);min-width:285px;padding:19px 21px;border:1px solid #dce9e1;border-radius:16px;background:rgba(255,255,255,.82);box-shadow:0 8px 24px rgba(52,96,73,.07)}
+.weather-top,.weather-main,.weather-details,.weather-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.weather-top h2{margin:4px 0 0;font-size:17px;color:#345846}
+.weather-icon{font-size:34px}
+.weather-main{justify-content:flex-start;gap:12px;margin:10px 0 7px}
+.weather-main strong{font-size:39px;line-height:1;color:#315d48}
+.weather-main span{font-size:13px;color:#63796c}
+.weather-details{justify-content:flex-start;gap:18px;font-size:11px;color:#87958c}
+.weather-details b{color:#486654}
+.weather-location{margin-top:9px;font-size:11px;color:#6d8174}
+.weather-actions{margin-top:12px;align-items:stretch}
+.weather-actions button{padding:8px 10px;font-size:11px;white-space:nowrap}
+.weather-actions .weather-secondary{background:#e8f1eb;color:#456653}
+.weather-actions select{min-width:0;flex:1;padding:8px;border:1px solid #dce7e1;border-radius:8px;background:white;color:#52675a;font-size:11px}
+.weather-updated{margin-top:8px;font-size:9px;color:#9aa69e}
+@media(max-width:760px){.hero{gap:20px;align-items:flex-start;flex-direction:column}.weather-widget{width:100%;min-width:0}.orb{display:none}}
+@media(max-width:420px){.weather-actions{flex-wrap:wrap}.weather-actions select{flex-basis:100%}}
+/* V1.38.1：天氣卡片新增降雨機率，窄螢幕允許資訊換行 */
+.weather-details{flex-wrap:wrap;row-gap:7px}
+
+/* V1.38.5：禁止選取頁面文字；按鈕只在滑過時改變顏色，不改尺寸或位置。 */
+body, body *{-webkit-user-select:none;user-select:none}
+input,textarea,select,input *,textarea *{-webkit-user-select:text;user-select:text}
+button{transition:filter .15s ease}
+button:hover:not(:disabled){filter:brightness(.84) saturate(1.3)}
+
+/* V1.38.7：按鈕滑過效果比照「查看各分級」：淡綠底色，不使用變暗濾鏡。 */
+button:hover:not(:disabled){background:#eaf3ed!important;color:#315f4c!important;filter:none!important}
+
+
+/* V1.38.8：按鈕 hover 精修。保留各按鈕原本色系，只做細緻的同色系高亮。 */
+button{transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,filter .16s ease!important;transform:none!important}
+button:hover:not(:disabled){filter:none!important;transform:none!important}
+/* 主操作：維持綠色主調，滑過時稍微提亮，不轉成白色 */
+button#connect:hover:not(:disabled),
+button:not(.secondary):not(.clear):not(.filter-reset):not(.weather-secondary):not([aria-pressed]):hover:not(:disabled),
+.control-buttons button:not(.secondary):hover:not(:disabled){background:#37866a!important;color:#fff!important;border-color:#37866a!important;box-shadow:0 2px 8px rgba(40,116,95,.20)!important}
+/* 次要操作：參照查看分級的柔和薄荷綠底與細邊框 */
+button.secondary:hover:not(:disabled),
+button.weather-secondary:hover:not(:disabled),
+.hero button+button:hover:not(:disabled),
+.columns button:hover:not(:disabled),
+.filter-reset:hover:not(:disabled){background:#eaf4ed!important;color:#315f4c!important;border:1px solid #b9d5c2!important;box-shadow:inset 0 0 0 1px rgba(128,189,150,.18),0 2px 7px rgba(38,100,65,.07)!important}
+button.clear:hover:not(:disabled){background:#edf5ef!important;color:#315f4c!important;box-shadow:inset 0 0 0 1px #c8ddce!important}
+/* 已選取模式維持深綠狀態，滑過不被一般 hover 覆蓋 */
+.control-buttons button.active:hover:not(:disabled),
+.control-buttons button[aria-pressed="true"]:hover:not(:disabled){background:#176b52!important;color:#fff!important;border-color:#0d513d!important;box-shadow:inset 0 0 0 2px #0d513d,0 2px 7px rgba(23,107,82,.20)!important}
+button:focus-visible{outline:2px solid #9acbb7!important;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){button{transition:none!important}}
+
+
+/* V1.38.9：統一連線／控制按鈕狀態，修正 hover 造成的位移與尺寸跳動。 */
+/* 所有按鈕固定幾何尺寸；互動時只改顏色，不做位移、縮放或邊框厚度變化。 */
+button,
+button:hover,
+button:active,
+button:focus,
+.control-buttons button,
+.control-buttons button:hover,
+.control-buttons button:active {
+  transform: none !important;
+  translate: none !important;
+  scale: none !important;
+  outline-offset: 2px;
+}
+button { border: 1px solid transparent !important; transition: background-color .15s ease, color .15s ease, border-color .15s ease !important; }
+
+/* 自動定位、未選取的電源／運轉模式：比照「更換濾網後重置」的淺灰綠按鈕。 */
+#weatherAuto,
+.control-buttons button:not([aria-pressed="true"]):not(.active) {
+  background: #edf2ef !important;
+  color: #456056 !important;
+  border: 1px solid #dce7e1 !important;
+  box-shadow: none !important;
+}
+#weatherAuto:hover:not(:disabled),
+.control-buttons button:not([aria-pressed="true"]):not(.active):hover:not(:disabled) {
+  background: #e2ece6 !important;
+  color: #315f4c !important;
+  border-color: #c9dbd0 !important;
+  box-shadow: none !important;
+}
+
+/* 目前已選取的電源／模式：綠底白字，比照「選擇並連接設備」主按鈕。 */
+.control-buttons button[aria-pressed="true"],
+.control-buttons button.active {
+  background: #28745f !important;
+  color: #fff !important;
+  border: 1px solid #28745f !important;
+  box-shadow: none !important;
+}
+.control-buttons button[aria-pressed="true"]:hover:not(:disabled),
+.control-buttons button.active:hover:not(:disabled) {
+  background: #37866a !important;
+  color: #fff !important;
+  border-color: #37866a !important;
+  box-shadow: none !important;
+}
+
+/* 連線按鈕維持原綠色；中斷連線維持原灰綠色，兩者 hover 不改版面。 */
+#connect:hover:not(:disabled) { background: #37866a !important; color: #fff !important; border-color: #37866a !important; }
+#disconnect:hover:not(:disabled) { background: #e2ece6 !important; color: #315f4c !important; border-color: #c9dbd0 !important; }
+
+/* V1.39.0：電池圖示依充電狀態切換；風扇圖示於設備開機時持續旋轉。 */
+.device-card-icon.battery-icon svg,
+.device-card-icon.fan-icon svg{width:22px;height:22px;display:block;overflow:visible;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.battery-icon svg .battery-bolt{display:none;fill:currentColor;stroke:none}
+.battery-card[data-charging="true"] .battery-icon svg .battery-bolt{display:block}
+.battery-card[data-charging="true"] .battery-icon{background:#d8f2e4;color:#16865b}
+.fan-icon svg .fan-hub{fill:currentColor;stroke:none}
+.fan-icon svg .fan-blades{fill:currentColor;stroke:none}
+.mode-card[data-powered="true"] .fan-icon svg{animation:puricare-fan-spin 1.15s linear infinite;transform-origin:50% 50%}
+.mode-card[data-powered="false"] .fan-icon svg{animation:none}
+@keyframes puricare-fan-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.mode-card[data-powered="true"] .fan-icon svg{animation:none}}
