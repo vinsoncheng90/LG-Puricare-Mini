@@ -747,20 +747,30 @@ let weatherLocationLabel = '';
 let weatherLastSuccessAt = 0;
 let weatherLastAttemptAt = 0;
 let weatherUpdateTimer = null;
+let weatherRetryTimer = null;
+let weatherRequestId = 0;
+let weatherRefreshInProgress = false;
 const WEATHER_UPDATE_INTERVAL = 30 * 60 * 1000;
 const WEATHER_RETRY_INTERVAL = 5 * 60 * 1000;
 
 async function loadWeather(lat, lon, locationName) {
+  if (weatherRefreshInProgress) return;
+  const requestId = ++weatherRequestId;
+  weatherRefreshInProgress = true;
   weatherCoords = { latitude: Number(lat), longitude: Number(lon) };
   weatherLocationLabel = locationName || weatherLocationLabel;
   weatherLastAttemptAt = Date.now();
   $('weatherDesc').textContent = '更新中…';
   $('weatherLocation').textContent = weatherLocationLabel;
+
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 15000);
   try {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code&hourly=precipitation_probability&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=auto`;
-    const response = await fetch(url, { cache: 'no-store' });
+    const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
     if (!response.ok) throw new Error(`天氣服務回應 ${response.status}`);
     const data = await response.json();
+    if (requestId !== weatherRequestId) return;
     const current = data.current;
     if (!current) throw new Error('天氣服務沒有回傳目前天氣資料');
     const [description, icon] = WEATHER_CODES[current.weather_code] || ['天氣資訊','☁'];
@@ -783,16 +793,25 @@ async function loadWeather(lat, lon, locationName) {
     $('weatherRain').textContent = rainIndex >= 0 && rainValues[rainIndex] != null ? `${rainValues[rainIndex]}%` : '--%';
     weatherLastSuccessAt = Date.now();
     $('weatherUpdated').textContent = `更新時間 ${new Date(weatherLastSuccessAt).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})} · Open-Meteo`;
-    scheduleWeatherUpdate(WEATHER_UPDATE_INTERVAL);
+    if (weatherRetryTimer !== null) window.clearTimeout(weatherRetryTimer);
+    weatherRetryTimer = null;
   } catch (error) {
+    if (requestId !== weatherRequestId) return;
+    const reason = error.name === 'AbortError' ? '請求逾時（15 秒）' : error.message;
     $('weatherDesc').textContent = '暫時無法取得';
-    $('weatherUpdated').textContent = `更新失敗 ${new Date(weatherLastAttemptAt).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})} · ${error.message}`;
-    scheduleWeatherUpdate(WEATHER_RETRY_INTERVAL);
+    $('weatherUpdated').textContent = `更新失敗 ${new Date(weatherLastAttemptAt).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})} · ${reason}`;
+    scheduleWeatherRetry();
+  } finally {
+    window.clearTimeout(timeoutId);
+    if (requestId === weatherRequestId) weatherRefreshInProgress = false;
   }
 }
-function scheduleWeatherUpdate(delay) {
-  if (weatherUpdateTimer) clearTimeout(weatherUpdateTimer);
-  weatherUpdateTimer = setTimeout(() => refreshWeather(), delay);
+function scheduleWeatherRetry() {
+  if (weatherRetryTimer !== null) window.clearTimeout(weatherRetryTimer);
+  weatherRetryTimer = window.setTimeout(() => {
+    weatherRetryTimer = null;
+    refreshWeather();
+  }, WEATHER_RETRY_INTERVAL);
 }
 function refreshWeather() {
   if ($('weatherCity').value) {
@@ -875,7 +894,7 @@ function locateWeather() {
         $('weatherDesc').textContent = message;
         $('weatherLocation').textContent = '請使用下方選單手動選擇縣市';
         $('weatherUpdated').textContent = `定位失敗 ${new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}`;
-        scheduleWeatherUpdate(WEATHER_RETRY_INTERVAL);
+        // 定時器會在下一個週期再次嘗試；若定位從未成功，使用者可手動選擇縣市。
       }
     },
     { enableHighAccuracy:false, timeout:12000, maximumAge:300000 }
@@ -890,13 +909,18 @@ $('weatherCity').addEventListener('change', () => {
   loadWeather(lat, lon, city);
 });
 
-// 首次載入立即更新；之後每 30 分鐘更新。背景分頁或電腦睡眠造成計時器延遲時，
-// 在頁面重新顯示／回到視窗時補做逾期更新。
+// 首次載入立即定位；固定每 30 分鐘觸發，不依賴 API 成功或失敗來重設排程。
+// API 請求最多等待 15 秒；失敗後另於 5 分鐘後重試。
 locateWeather();
-scheduleWeatherUpdate(WEATHER_UPDATE_INTERVAL);
+weatherUpdateTimer = window.setInterval(() => {
+  if (weatherRefreshInProgress) return;
+  refreshWeather();
+}, WEATHER_UPDATE_INTERVAL);
 function refreshWeatherIfOverdue() {
   const referenceTime = weatherLastSuccessAt || weatherLastAttemptAt;
-  if (!referenceTime || Date.now() - referenceTime >= WEATHER_UPDATE_INTERVAL) refreshWeather();
+  if (!weatherRefreshInProgress && (!referenceTime || Date.now() - referenceTime >= WEATHER_UPDATE_INTERVAL)) {
+    refreshWeather();
+  }
 }
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) refreshWeatherIfOverdue();
