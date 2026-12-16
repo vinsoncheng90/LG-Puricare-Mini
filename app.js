@@ -742,15 +742,27 @@ const WEATHER_CODES = {
   77:['雪粒','🌨'],80:['短暫陣雨','🌦'],81:['陣雨','🌧'],82:['強陣雨','⛈'],
   85:['陣雪','🌨'],86:['強陣雪','❄'],95:['雷雨','⛈'],96:['雷雨伴冰雹','⛈'],99:['強雷雨伴冰雹','⛈']
 };
+let weatherCoords = null;
+let weatherLocationLabel = '';
+let weatherLastSuccessAt = 0;
+let weatherLastAttemptAt = 0;
+let weatherUpdateTimer = null;
+const WEATHER_UPDATE_INTERVAL = 30 * 60 * 1000;
+const WEATHER_RETRY_INTERVAL = 5 * 60 * 1000;
+
 async function loadWeather(lat, lon, locationName) {
+  weatherCoords = { latitude: Number(lat), longitude: Number(lon) };
+  weatherLocationLabel = locationName || weatherLocationLabel;
+  weatherLastAttemptAt = Date.now();
   $('weatherDesc').textContent = '更新中…';
-  $('weatherLocation').textContent = locationName;
+  $('weatherLocation').textContent = weatherLocationLabel;
   try {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code&hourly=precipitation_probability&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=auto`;
-    const response = await fetch(url);
+    const response = await fetch(url, { cache: 'no-store' });
     if (!response.ok) throw new Error(`天氣服務回應 ${response.status}`);
     const data = await response.json();
     const current = data.current;
+    if (!current) throw new Error('天氣服務沒有回傳目前天氣資料');
     const [description, icon] = WEATHER_CODES[current.weather_code] || ['天氣資訊','☁'];
     $('weatherTemp').textContent = `${Math.round(current.temperature_2m)}°`;
     $('weatherDesc').textContent = description;
@@ -769,11 +781,33 @@ async function loadWeather(lat, lon, locationName) {
       rainIndex = hourlyTimes.reduce((best, time, index) => Math.abs(new Date(time).getTime() - currentMs) < Math.abs(new Date(hourlyTimes[best]).getTime() - currentMs) ? index : best, 0);
     }
     $('weatherRain').textContent = rainIndex >= 0 && rainValues[rainIndex] != null ? `${rainValues[rainIndex]}%` : '--%';
-    $('weatherUpdated').textContent = `更新時間 ${new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})} · Open-Meteo`;
+    weatherLastSuccessAt = Date.now();
+    $('weatherUpdated').textContent = `更新時間 ${new Date(weatherLastSuccessAt).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})} · Open-Meteo`;
+    scheduleWeatherUpdate(WEATHER_UPDATE_INTERVAL);
   } catch (error) {
     $('weatherDesc').textContent = '暫時無法取得';
-    $('weatherUpdated').textContent = `天氣載入失敗：${error.message}`;
+    $('weatherUpdated').textContent = `更新失敗 ${new Date(weatherLastAttemptAt).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})} · ${error.message}`;
+    scheduleWeatherUpdate(WEATHER_RETRY_INTERVAL);
   }
+}
+function scheduleWeatherUpdate(delay) {
+  if (weatherUpdateTimer) clearTimeout(weatherUpdateTimer);
+  weatherUpdateTimer = setTimeout(() => refreshWeather(), delay);
+}
+function refreshWeather() {
+  if ($('weatherCity').value) {
+    const [lat, lon, city] = $('weatherCity').value.split(',');
+    loadWeather(lat, lon, city);
+    return;
+  }
+  if (weatherCoords) {
+    const { latitude, longitude } = weatherCoords;
+    const city = nearestTaiwanLocality(latitude, longitude);
+    loadWeather(latitude, longitude, weatherLocationLabel || `${city}（依電腦定位）`);
+    return;
+  }
+  // 尚未取得過定位時，才重新要求瀏覽器定位。
+  locateWeather();
 }
 const TAIWAN_LOCALITIES = [
   [25.0330,121.5654,'台北市'],[25.0169,121.4627,'新北市'],[24.9936,121.3010,'桃園市'],[24.1477,120.6736,'台中市'],[22.9999,120.2269,'台南市'],[22.6273,120.3014,'高雄市'],[25.1283,121.7419,'基隆市'],[24.8036,120.9686,'新竹市'],[23.4801,120.4491,'嘉義市'],[24.8387,121.0177,'新竹縣'],[24.5642,120.8237,'苗栗縣'],[24.0518,120.5161,'彰化縣'],[23.9609,120.9719,'南投縣'],[23.7092,120.4313,'雲林縣'],[23.4641,120.2491,'嘉義縣'],[22.5519,120.5487,'屏東縣'],[24.6929,120.9124,'宜蘭縣'],[23.7569,121.3542,'花蓮縣'],[22.7583,121.1444,'台東縣'],[23.5711,119.5793,'澎湖縣'],[24.4494,118.3760,'金門縣'],[26.1605,119.9499,'連江縣']
@@ -821,15 +855,28 @@ function locateWeather() {
       $('weatherCity').value = '';
       const { latitude, longitude } = position.coords;
       const city = nearestTaiwanLocality(latitude, longitude);
+      const initialLabel = `${city}（依電腦定位）`;
+      weatherCoords = { latitude, longitude };
+      weatherLocationLabel = initialLabel;
+      loadWeather(latitude, longitude, initialLabel);
       getTaiwanDistrict(latitude, longitude, city).then(area => {
-        if (!$('weatherCity').value) loadWeather(latitude, longitude, `${area}（依電腦定位）`);
+        if (!$('weatherCity').value && weatherCoords?.latitude === latitude && weatherCoords?.longitude === longitude) {
+          weatherLocationLabel = `${area}（依電腦定位）`;
+          $('weatherLocation').textContent = weatherLocationLabel;
+        }
       });
-      loadWeather(latitude, longitude, `${city}（正在判斷行政區）`);
     },
     error => {
       const message = error.code === 1 ? '定位權限未允許' : error.code === 2 ? '無法取得位置' : '定位逾時';
-      $('weatherDesc').textContent = message;
-      $('weatherLocation').textContent = '請使用下方選單手動選擇縣市';
+      // 若已有上次成功定位，定位服務暫時失敗時仍使用舊座標更新天氣。
+      if (weatherCoords) {
+        refreshWeather();
+      } else {
+        $('weatherDesc').textContent = message;
+        $('weatherLocation').textContent = '請使用下方選單手動選擇縣市';
+        $('weatherUpdated').textContent = `定位失敗 ${new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}`;
+        scheduleWeatherUpdate(WEATHER_RETRY_INTERVAL);
+      }
     },
     { enableHighAccuracy:false, timeout:12000, maximumAge:300000 }
   );
@@ -839,19 +886,20 @@ $('weatherCity').addEventListener('change', () => {
   const value = $('weatherCity').value;
   if (!value) return;
   const [lat, lon, city] = value.split(',');
+  weatherLocationLabel = city;
   loadWeather(lat, lon, city);
 });
+
+// 首次載入立即更新；之後每 30 分鐘更新。背景分頁或電腦睡眠造成計時器延遲時，
+// 在頁面重新顯示／回到視窗時補做逾期更新。
 locateWeather();
-window.setInterval(() => {
-  if (!$('weatherCity').value && !document.hidden && navigator.geolocation) {
-    // 定期刷新天氣使用最近一次定位；不反覆彈出定位權限提示。
-    navigator.geolocation.getCurrentPosition(
-      p => { const { latitude, longitude } = p.coords; const city = nearestTaiwanLocality(latitude, longitude); loadWeather(latitude, longitude, `${city}（依電腦定位）`); getTaiwanDistrict(latitude, longitude, city).then(area => { if (!$('weatherCity').value) $('weatherLocation').textContent = `${area}（依電腦定位）`; }); },
-      () => {},
-      { enableHighAccuracy:false, timeout:8000, maximumAge:600000 }
-    );
-  } else if ($('weatherCity').value) {
-    const [lat, lon, city] = $('weatherCity').value.split(',');
-    loadWeather(lat, lon, city);
-  }
-}, 30 *  60 * 1000);
+scheduleWeatherUpdate(WEATHER_UPDATE_INTERVAL);
+function refreshWeatherIfOverdue() {
+  const referenceTime = weatherLastSuccessAt || weatherLastAttemptAt;
+  if (!referenceTime || Date.now() - referenceTime >= WEATHER_UPDATE_INTERVAL) refreshWeather();
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshWeatherIfOverdue();
+});
+window.addEventListener('focus', refreshWeatherIfOverdue);
+window.addEventListener('pageshow', refreshWeatherIfOverdue);
