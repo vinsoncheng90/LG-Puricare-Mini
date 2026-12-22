@@ -199,7 +199,8 @@ article:has(#mode)>small,
 .weather-widget{width:min(390px,42%);min-width:285px;padding:19px 21px;border:1px solid #dce9e1;border-radius:16px;background:rgba(255,255,255,.82);box-shadow:0 8px 24px rgba(52,96,73,.07)}
 .weather-top,.weather-main,.weather-details,.weather-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .weather-top h2{margin:4px 0 0;font-size:17px;color:#345846}
-.weather-icon{font-size:34px}
+.weather-icon{display:flex;align-items:center;justify-content:center;width:58px;height:58px;flex:0 0 58px;border-radius:18px;background:linear-gradient(145deg,#f1f8ff,#fff8e8);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 5px 14px rgba(70,112,135,.10)}
+.weather-icon svg{display:block;width:52px;height:52px;overflow:visible;filter:drop-shadow(0 2px 2px rgba(54,86,105,.10))}
 .weather-main{justify-content:flex-start;gap:12px;margin:10px 0 7px}
 .weather-main strong{font-size:39px;line-height:1;color:#315d48}
 .weather-main span{font-size:13px;color:#63796c}

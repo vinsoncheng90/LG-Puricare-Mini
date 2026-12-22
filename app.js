@@ -735,12 +735,24 @@ if (!navigator.bluetooth) log('瀏覽器不支援 Web Bluetooth，請改用 Wind
 
 // 天氣：預設嘗試使用電腦定位；也可手動選擇台灣縣市。資料來源 Open-Meteo（免 API Key）。
 const WEATHER_CODES = {
-  0:['晴朗','☀'],1:['大致晴朗','🌤'],2:['局部多雲','⛅'],3:['陰天','☁'],
-  45:['有霧','🌫'],48:['霧凇','🌫'],51:['毛毛雨','🌦'],53:['毛毛雨','🌦'],55:['較強毛毛雨','🌧'],
-  56:['凍毛毛雨','🌧'],57:['凍毛毛雨','🌧'],61:['小雨','🌧'],63:['中雨','🌧'],65:['大雨','🌧'],
-  66:['凍雨','🌧'],67:['凍雨','🌧'],71:['小雪','🌨'],73:['中雪','🌨'],75:['大雪','❄'],
-  77:['雪粒','🌨'],80:['短暫陣雨','🌦'],81:['陣雨','🌧'],82:['強陣雨','⛈'],
-  85:['陣雪','🌨'],86:['強陣雪','❄'],95:['雷雨','⛈'],96:['雷雨伴冰雹','⛈'],99:['強雷雨伴冰雹','⛈']
+  0:['晴朗','sun'],1:['大致晴朗','partly'],2:['局部多雲','partly'],3:['陰天','cloud'],
+  45:['有霧','fog'],48:['霧凇','fog'],51:['毛毛雨','drizzle'],53:['毛毛雨','drizzle'],55:['較強毛毛雨','rain'],
+  56:['凍毛毛雨','drizzle'],57:['凍毛毛雨','rain'],61:['小雨','rain'],63:['中雨','rain'],65:['大雨','heavy-rain'],
+  66:['凍雨','rain'],67:['凍雨','heavy-rain'],71:['小雪','snow'],73:['中雪','snow'],75:['大雪','snow'],
+  77:['雪粒','snow'],80:['短暫陣雨','shower'],81:['陣雨','rain'],82:['強陣雨','heavy-rain'],
+  85:['陣雪','snow'],86:['強陣雪','snow'],95:['雷雨','storm'],96:['雷雨伴冰雹','storm'],99:['強雷雨伴冰雹','storm']
+};
+const WEATHER_ICON_SVG = {
+  sun: `<svg viewBox="0 0 64 64" role="img" aria-label="晴天"><defs><linearGradient id="sunFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFE66D"/><stop offset="1" stop-color="#FF9F43"/></linearGradient></defs><g fill="none" stroke="#F5A623" stroke-width="4" stroke-linecap="round"><path d="M32 4v7M32 53v7M4 32h7M53 32h7M12.2 12.2l5 5M46.8 46.8l5 5M51.8 12.2l-5 5M17.2 46.8l-5 5"/></g><circle cx="32" cy="32" r="16" fill="url(#sunFill)" stroke="#F59E0B" stroke-width="2"/></svg>`,
+  partly: `<svg viewBox="0 0 64 64" role="img" aria-label="晴時多雲"><defs><linearGradient id="partSun" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFE66D"/><stop offset="1" stop-color="#FF9F43"/></linearGradient><linearGradient id="partCloud" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#B8D9E9"/></linearGradient></defs><circle cx="39" cy="22" r="13" fill="url(#partSun)"/><g fill="url(#partCloud)" stroke="#8DB8D0" stroke-width="2.5" stroke-linejoin="round"><path d="M14 47h34a10 10 0 0 0 0-20 15 15 0 0 0-28-2 11 11 0 0 0-6 22z"/></g></svg>`,
+  cloud: `<svg viewBox="0 0 64 64" role="img" aria-label="多雲"><defs><linearGradient id="cloudFill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#AFC9D9"/></linearGradient></defs><path d="M13 49h37a11 11 0 0 0 0-22 16 16 0 0 0-30-3 12 12 0 0 0-7 25z" fill="url(#cloudFill)" stroke="#83A9C0" stroke-width="2.5" stroke-linejoin="round"/></svg>`,
+  fog: `<svg viewBox="0 0 64 64" role="img" aria-label="有霧"><path d="M15 30h34a10 10 0 0 0 0-20 14 14 0 0 0-27-2 10 10 0 0 0-7 22z" fill="#D9E8EF" stroke="#8EAFBF" stroke-width="2.5"/><g fill="none" stroke="#6FA7B8" stroke-width="4" stroke-linecap="round"><path d="M9 39h46M14 49h36M20 59h25"/></g></svg>`,
+  drizzle: `<svg viewBox="0 0 64 64" role="img" aria-label="毛毛雨"><path d="M13 36h37a10 10 0 0 0 0-20 15 15 0 0 0-28-3 11 11 0 0 0-9 23z" fill="#EAF4FA" stroke="#8EB6CB" stroke-width="2.5"/><g stroke="#5CB8E8" stroke-width="4" stroke-linecap="round"><path d="M22 45l-3 6M36 45l-3 6M49 45l-3 6"/></g></svg>`,
+  rain: `<svg viewBox="0 0 64 64" role="img" aria-label="下雨"><path d="M11 34h40a10 10 0 0 0 0-20 15 15 0 0 0-29-3 11 11 0 0 0-11 23z" fill="#DCEBF5" stroke="#7EA9C2" stroke-width="2.5"/><g fill="#39A9E8"><path d="M18 43c0-5 6-10 6-10s6 5 6 10a6 6 0 1 1-12 0z"/><path d="M36 49c0-5 6-10 6-10s6 5 6 10a6 6 0 1 1-12 0z"/></g></svg>`,
+  'heavy-rain': `<svg viewBox="0 0 64 64" role="img" aria-label="大雨"><path d="M11 31h40a10 10 0 0 0 0-20 15 15 0 0 0-29-3 11 11 0 0 0-11 23z" fill="#C9DCEB" stroke="#6E99B5" stroke-width="2.5"/><g fill="#238ED0"><path d="M10 43c0-5 5-9 5-9s5 4 5 9a5 5 0 1 1-10 0zM28 49c0-5 5-9 5-9s5 4 5 9a5 5 0 1 1-10 0zM46 43c0-5 5-9 5-9s5 4 5 9a5 5 0 1 1-10 0z"/></g></svg>`,
+  shower: `<svg viewBox="0 0 64 64" role="img" aria-label="陣雨"><circle cx="43" cy="17" r="11" fill="#FFC857"/><path d="M10 37h40a10 10 0 0 0 0-20 15 15 0 0 0-29-3 11 11 0 0 0-11 23z" fill="#E5F1F7" stroke="#87ABC0" stroke-width="2.5"/><g fill="#36A9E8"><path d="M18 47c0-4 5-8 5-8s5 4 5 8a5 5 0 1 1-10 0zM38 51c0-4 5-8 5-8s5 4 5 8a5 5 0 1 1-10 0z"/></g></svg>`,
+  snow: `<svg viewBox="0 0 64 64" role="img" aria-label="下雪"><path d="M11 32h40a10 10 0 0 0 0-20 15 15 0 0 0-29-3 11 11 0 0 0-11 23z" fill="#EAF4FA" stroke="#91B8CE" stroke-width="2.5"/><g stroke="#55B9E8" stroke-width="2.5" stroke-linecap="round"><path d="M18 43v12m-5-9 10 6m0-6-10 6M39 43v12m-5-9 10 6m0-6-10 6"/></g></svg>`,
+  storm: `<svg viewBox="0 0 64 64" role="img" aria-label="雷雨"><path d="M10 34h42a10 10 0 0 0 0-20 15 15 0 0 0-29-3 11 11 0 0 0-13 23z" fill="#AABBD0" stroke="#7189A8" stroke-width="2.5"/><path d="M34 31 22 48h10l-3 13 16-21H34l4-9z" fill="#FFC83D" stroke="#E9A51A" stroke-width="1.5" stroke-linejoin="round"/><path d="m49 42-3 6" stroke="#42A5E8" stroke-width="3.5" stroke-linecap="round"/></svg>`
 };
 let weatherCoords = null;
 let weatherLocationLabel = '';
@@ -776,7 +788,7 @@ async function loadWeather(lat, lon, locationName) {
     const [description, icon] = WEATHER_CODES[current.weather_code] || ['天氣資訊','☁'];
     $('weatherTemp').textContent = `${Math.round(current.temperature_2m)}°`;
     $('weatherDesc').textContent = description;
-    $('weatherIcon').textContent = icon;
+    $('weatherIcon').innerHTML = WEATHER_ICON_SVG[icon] || WEATHER_ICON_SVG.cloud;
     $('weatherFeels').textContent = `${Math.round(current.apparent_temperature)}°`;
     $('weatherHumidity').textContent = `${current.relative_humidity_2m}%`;
     const dailyMax = data.daily?.temperature_2m_max?.[0];
