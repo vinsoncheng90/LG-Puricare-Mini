@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3f6f5"><title>PuriCare Mini｜空氣品質趨勢</title><link rel="stylesheet" href="history.css?v=1.45.0"></head>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3f6f5"><title>PuriCare Mini｜空氣品質趨勢</title><link rel="stylesheet" href="history.css"></head>
 <body><main class="history-shell">
 <header class="history-top"><a class="back-link" id="backOverview" href="index.html">← 返回設備總覽</a><div class="history-brand"><span class="brand-mark">LG</span><div><b>PuriCare mini</b><small>PERSONAL AIR MONITORING</small></div></div><span class="local-chip"><i></i> 本機歷史資料</span></header>
 <section class="history-intro"><div><span class="eyebrow">AIR QUALITY ANALYTICS / 02</span><h1>空氣品質<br><em>趨勢分析</em></h1><p>檢視設備記錄的 PM 濃度變化，掌握近期空氣品質。</p></div><div class="intro-mark" aria-hidden="true"><div class="ring ring-one"></div><div class="ring ring-two"></div><span>PM</span></div></section>
@@ -10,11 +10,11 @@
 <div class="stats-grid"><article><small>平均濃度</small><b id="pmHistoryAverage">--</b><span>μg/m³</span></article><article><small>最高濃度</small><b id="pmHistoryPeak">--</b><span>μg/m³</span></article><article><small>最低濃度</small><b id="pmHistoryLow">--</b><span>μg/m³</span></article></div>
 <div class="history-meta"><span id="pmHistoryUpdated">等待歷史資料</span><span>資料儲存於此瀏覽器</span></div></section>
 <section class="history-note"><span class="note-icon">i</span><p>歷史資料由 PuriCare Mini 即時回報的 PM1.0、PM2.5、PM10 數值產生。網頁關閉、設備未連線或電腦休眠期間不會新增紀錄。</p></section>
-<footer>LG PURICARE MINI · AIR QUALITY ANALYTICS · V1.45.0</footer></main><script>
+<footer>LG PURICARE MINI · AIR QUALITY ANALYTICS · V1.44.0</footer></main><script>
 document.getElementById('backOverview').addEventListener('click', function (event) {
   if (window.parent !== window) {
     event.preventDefault();
     window.parent.postMessage({ type: 'puricare:show-overview' }, '*');
   }
 });
-</script><script src="history.js?v=1.45.0"></script></body></html>
+</script><script src="history.js"></script></body></html>

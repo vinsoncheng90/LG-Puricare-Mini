@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#087f8c"><title>PuriCare Mini Web</title><link rel="stylesheet" href="styles.css?v=1.45.0"></head>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#087f8c"><title>PuriCare Mini Web</title><link rel="stylesheet" href="styles.css"></head>
 <body><main class="wrap">
-<header><div class="brand"><b class="lg">LG</b><div><strong>PuriCare <span>mini</span></strong><small>WEB BLUETOOTH COMPANION · V1.45.0</small></div></div><nav class="top-nav"><a class="nav-current" href="index.html">設備總覽</a><a id="openHistory" href="history.html">空氣品質趨勢 ↗</a></nav><span id="state" class="pill">● 尚未連線</span></header>
+<header><div class="brand"><b class="lg">LG</b><div><strong>PuriCare <span>mini</span></strong><small>WEB BLUETOOTH COMPANION · V1.44.0</small></div></div><nav class="top-nav"><a class="nav-current" href="index.html">設備總覽</a><a id="openHistory" href="history.html">空氣品質趨勢 ↗</a></nav><span id="state" class="pill">● 尚未連線</span></header>
 <iframe id="historyView" title="空氣品質趨勢" src="about:blank" hidden style="position:fixed;inset:0;width:100%;height:100%;border:0;background:#f3f6f5;z-index:1000"></iframe>
 <section class="hero"><div><small>AIR CARE · PERSONAL DEVICE</small><h1>空氣品質 及時監測</h1><p>透過電腦藍牙直接連接你的 PuriCare Mini。</p><button id="connect">選擇並連接設備</button> <button id="disconnect" disabled>中斷連線</button></div><aside class="weather-widget" aria-label="天氣資訊">
   <div class="weather-top"><div><small>LOCAL WEATHER</small><h2>即時天氣</h2></div><span id="weatherIcon" class="weather-icon">☁</span></div>
@@ -52,7 +52,7 @@
 <section class="panel debug-section" hidden><div class="panelhead"><h2>GATT 服務與特徵值</h2><span id="count" class="tag">0 characteristics</span></div><p class="hint">WRITE 僅提供原始十六進位資料傳送；請只傳送已確認的封包。NOTIFY 可即時接收設備資料。</p><div class="tablewrap"><table><thead><tr><th>Characteristic UUID</th><th>屬性</th><th>Service UUID</th><th>操作</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="empty">連線後顯示已授權的 GATT 特徵值。</td></tr></tbody></table></div></section>
 <section class="panel debug-section" hidden><div class="panelhead"><h2>原始資料工作區</h2><span class="tag">HEX</span></div><label for="writeTarget">寫入目標 Characteristic UUID</label><input id="writeTarget" placeholder="從上方 GATT 清單選擇可寫入特徵值" readonly><label for="writeHex">要傳送的十六進位資料</label><input id="writeHex" placeholder="例如：01 02 0A FF" spellcheck="false"><p class="hint">可輸入空格或不加空格；只接受完整的十六進位 Byte（00–FF）。</p><button id="sendHex" disabled>傳送原始資料</button><p id="writeStatus" class="summary">尚未選擇可寫入的特徵值</p></section>
 <section class="panel debug-section" hidden><div class="panelhead"><h2>通訊紀錄</h2><button id="clear" class="clear">清除紀錄</button></div><div id="log"><p>網頁已載入。請使用最新版 Chrome 或 Edge，並確認電腦藍牙已開啟。</p></div></section>
-<footer>PERSONAL AIR CARE · LOCAL WEB APP · V1.45.0</footer></main><script>
+<footer>PERSONAL AIR CARE · LOCAL WEB APP · V1.44.0</footer></main><script>
 (() => {
   const frame = document.getElementById('historyView');
   const openLink = document.getElementById('openHistory');
@@ -78,4 +78,4 @@
     if (event.data && event.data.type === 'puricare:show-overview') showOverview();
   });
 })();
-</script><script src="app.js?v=1.45.0"></script></body></html>
+</script><script src="app.js"></script></body></html>
