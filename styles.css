@@ -327,3 +327,11 @@ button { border: 1px solid transparent !important; transition: background-color 
 .grade-panel .grade-list{margin-top:0}
 .grade-panel .summary-current{margin:8px 0 0!important;color:#397a54!important;font-size:10px!important;font-weight:750}
 @media(max-width:520px){.pm-tabs{gap:1px}.pm-tab{padding:6px 8px;font-size:10px}.pm-card-top{margin-bottom:9px}}
+
+
+/* PM 頁籤：手機直式畫面也固定左右並排，不允許折行或改成直向。 */
+.pm-card-top{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;}
+.pm-card-top>small:first-child{flex:0 0 auto!important;white-space:nowrap!important;}
+.pm-tabs{display:inline-flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;}
+.pm-tab{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;}
+@media(max-width:520px){.pm-card-top{flex-direction:row!important;flex-wrap:nowrap!important;}.pm-tabs{flex-direction:row!important;}.pm-tab{padding:6px 8px!important;font-size:10px!important;}}
