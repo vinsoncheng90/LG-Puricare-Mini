@@ -312,3 +312,18 @@ button { border: 1px solid transparent !important; transition: background-color 
 .mode-card[data-powered="false"] .fan-icon svg{animation:none}
 @keyframes puricare-fan-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.mode-card[data-powered="true"] .fan-icon svg{animation:none}}
+
+
+/* PM 數值／分級雙頁籤 */
+.pm-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.pm-card-top>small:first-child{font-size:11px;font-weight:800;letter-spacing:1.2px;color:#718078}
+.pm-tabs{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid #e1ebe4;border-radius:10px;background:#f3f7f4;flex-shrink:0}
+.pm-tab{appearance:none;border:0;border-radius:7px;padding:6px 10px;background:transparent;color:#718078;font:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.pm-tab.active{background:#fff;color:#286747;box-shadow:0 1px 4px rgba(30,75,48,.12)}
+.pm-value-panel>b{display:block;font-size:30px!important;letter-spacing:-.7px}
+.pm-value-panel>p{margin-top:6px}
+.grade-panel{margin-top:8px}
+.grade-panel[hidden],.pm-value-panel[hidden]{display:none!important}
+.grade-panel .grade-list{margin-top:0}
+.grade-panel .summary-current{margin:8px 0 0!important;color:#397a54!important;font-size:10px!important;font-weight:750}
+@media(max-width:520px){.pm-tabs{gap:1px}.pm-tab{padding:6px 8px;font-size:10px}.pm-card-top{margin-bottom:9px}}

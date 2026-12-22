@@ -18,6 +18,21 @@ let turboRetryAt = 0;
 // 已實機測試：LOW=1、HIGH=4（4/5/6 均可）、AUTO=8；快速模式使用原廠 ID_TURBO=863。
 const PM_GRADE_CLASS = ['good', 'normal', 'bad', 'verybad'];
 const pmReadings = { pm1: null, pm25: null, pm10: null };
+// PM 卡片頁籤：在數值與分級清單間切換，不影響藍牙資料更新。
+document.addEventListener('click', event => {
+  const tab = event.target.closest('[data-pm-tab]');
+  if (!tab) return;
+  const card = tab.closest('.pm-card');
+  if (!card) return;
+  const showGrade = tab.dataset.pmTab === 'grade';
+  card.querySelector('.pm-value-panel')?.toggleAttribute('hidden', showGrade);
+  card.querySelector('.grade-panel')?.toggleAttribute('hidden', !showGrade);
+  card.querySelectorAll('[data-pm-tab]').forEach(button => {
+    const active = button === tab;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-selected', String(active));
+  });
+});
 let currentNotifyHex = '尚無原始封包';
 function getPMGrade(kind, value) {
   if (!Number.isFinite(value) || value < 0) return null;
