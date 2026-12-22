@@ -312,3 +312,6 @@ button { border: 1px solid transparent !important; transition: background-color 
 .mode-card[data-powered="false"] .fan-icon svg{animation:none}
 @keyframes puricare-fan-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.mode-card[data-powered="true"] .fan-icon svg{animation:none}}
+
+/* V1.43 navigation: retain the original light dashboard appearance. */
+.top-nav{display:flex;align-items:center;gap:6px;margin-left:auto;margin-right:14px;padding:4px;background:#e9efec;border:1px solid #e0e8e3;border-radius:10px}.top-nav a{display:inline-block;padding:9px 12px;border-radius:7px;color:#718078;text-decoration:none;font-size:11px;font-weight:700;white-space:nowrap}.top-nav a:hover,.top-nav a.nav-current{background:#fff;color:#28745f;box-shadow:0 1px 4px #203b2a12}.top-nav a span{margin-left:3px}@media(max-width:700px){header{flex-wrap:wrap;gap:12px}.top-nav{order:3;width:100%;margin:0}.top-nav a{flex:1;text-align:center}}

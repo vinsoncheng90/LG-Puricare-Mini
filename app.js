@@ -18,6 +18,90 @@ let turboRetryAt = 0;
 // 已實機測試：LOW=1、HIGH=4（4/5/6 均可）、AUTO=8；快速模式使用原廠 ID_TURBO=863。
 const PM_GRADE_CLASS = ['good', 'normal', 'bad', 'verybad'];
 const pmReadings = { pm1: null, pm25: null, pm10: null };
+
+const PM_HISTORY_KEY = 'puricarePmHistoryV1';
+const PM_HISTORY_INTERVAL = 60 * 1000;
+const PM_HISTORY_MAX = 7 * 24 * 60;
+let pmHistory = [];
+let pmHistoryRange = 6;
+let lastHistorySavedAt = 0;
+let pmHistoryFresh = new Set();
+try {
+  const storedHistory = JSON.parse(localStorage.getItem(PM_HISTORY_KEY) || '[]');
+  if (Array.isArray(storedHistory)) pmHistory = storedHistory.filter(item =>
+    item && Number.isFinite(item.t) && Number.isFinite(item.pm1) &&
+    Number.isFinite(item.pm25) && Number.isFinite(item.pm10)
+  ).slice(-PM_HISTORY_MAX);
+  if (pmHistory.length) lastHistorySavedAt = pmHistory[pmHistory.length - 1].t;
+} catch (_) { pmHistory = []; }
+
+function savePmHistoryIfReady() {
+  if (pmHistoryFresh.size !== 3 || !Object.values(pmReadings).every(Number.isFinite)) return;
+  const now = Date.now();
+  if (lastHistorySavedAt && now - lastHistorySavedAt < PM_HISTORY_INTERVAL) return;
+  const point = { t: now, pm1: pmReadings.pm1, pm25: pmReadings.pm25, pm10: pmReadings.pm10 };
+  pmHistory.push(point);
+  if (pmHistory.length > PM_HISTORY_MAX) pmHistory = pmHistory.slice(-PM_HISTORY_MAX);
+  lastHistorySavedAt = now;
+  try { localStorage.setItem(PM_HISTORY_KEY, JSON.stringify(pmHistory)); }
+  catch (_) {
+    // If storage is full, retain only the most recent 24 hours.
+    pmHistory = pmHistory.slice(-24 * 60);
+    try { localStorage.setItem(PM_HISTORY_KEY, JSON.stringify(pmHistory)); } catch (_) {}
+  }
+  renderPmHistory();
+}
+
+function renderPmHistory() {
+  const svg = $('pmHistoryChart');
+  if (!svg) return;
+  const metric = document.querySelector('[data-pm-metric].active')?.dataset.pmMetric || 'pm25';
+  const rangeMs = pmHistoryRange * 60 * 60 * 1000;
+  const now = Date.now();
+  const points = pmHistory.filter(point => point.t >= now - rangeMs);
+  const title = $('pmHistoryMetricName');
+  if (title) title.textContent = metric.toUpperCase();
+  const empty = $('pmHistoryEmpty');
+  const line = $('pmHistoryLine');
+  const area = $('pmHistoryArea');
+  const xLabels = $('pmHistoryXLabels');
+  const stats = $('pmHistoryStats');
+  if (!points.length) {
+    line.setAttribute('d', '');
+    area.setAttribute('d', '');
+    xLabels.innerHTML = '';
+    $('pmHistoryCurrent').textContent = '--';
+    $('pmHistoryAverage').textContent = '--';
+    $('pmHistoryPeak').textContent = '--';
+    $('pmHistoryLow').textContent = '--';
+    empty.hidden = false;
+    svg.classList.add('is-empty');
+    return;
+  }
+  empty.hidden = true;
+  svg.classList.remove('is-empty');
+  const values = points.map(point => point[metric]);
+  const min = Math.min(0, ...values);
+  const max = Math.max(10, ...values);
+  const span = Math.max(10, max - min);
+  const left = 12, right = 308, top = 12, bottom = 112;
+  const coords = points.map((point, index) => {
+    const x = points.length === 1 ? (left + right) / 2 : left + index / (points.length - 1) * (right - left);
+    const y = bottom - ((point[metric] - min) / span) * (bottom - top);
+    return [x, y];
+  });
+  const path = coords.map((point, index) => `${index ? 'L' : 'M'}${point[0].toFixed(1)} ${point[1].toFixed(1)}`).join(' ');
+  line.setAttribute('d', path);
+  area.setAttribute('d', `${path} L${right} ${bottom} L${left} ${bottom} Z`);
+  const first = new Date(points[0].t), last = new Date(points[points.length - 1].t);
+  xLabels.innerHTML = `<span>${first.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}</span><span>${last.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}</span>`;
+  const latest = values[values.length - 1];
+  $('pmHistoryCurrent').textContent = `${latest}`;
+  $('pmHistoryAverage').textContent = `${(values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(1)}`;
+  $('pmHistoryPeak').textContent = `${Math.max(...values)}`;
+  $('pmHistoryLow').textContent = `${Math.min(...values)}`;
+  $('pmHistoryUpdated').textContent = `紀錄 ${points.length} 筆 · 最近更新 ${last.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}`;
+}
 let currentNotifyHex = '尚無原始封包';
 function getPMGrade(kind, value) {
   if (!Number.isFinite(value) || value < 0) return null;
@@ -36,6 +120,7 @@ function updateAirGrades(kind, rawValue) {
   const value = Number(rawValue);
   if (!Number.isFinite(value) || value < 0) return;
   pmReadings[kind] = value;
+  pmHistoryFresh.add(kind);
   const grade = getPMGrade(kind, value);
   const cardId = kind + 'Card';
   const levelId = kind + 'Level';
@@ -66,6 +151,7 @@ function updateAirGrades(kind, rawValue) {
     $('overallLevel').textContent = `資料接收中（${grades.length}/3）`;
     $('overallLevel').className = 'overall-value unknown';
   }
+  savePmHistoryIfReady();
 }
 function log(message) {
   const p = document.createElement('p');
@@ -149,6 +235,7 @@ function deviceAlias(target, index) {
 async function connectToDevice(target) {
   if (!target) throw new Error('請選擇一台 PuriCare Mini。');
   device = target;
+  pmHistoryFresh.clear();
   device.addEventListener('gattserverdisconnected', onDisconnected);
   const alias = deviceAlias(target, 0);
   log(`選取 ${alias}，正在連線…`);
@@ -187,6 +274,7 @@ async function connect() {
 }
 
 function onDisconnected() {
+  pmHistoryFresh.clear();
   // 清除舊連線的事件監聽紀錄，避免下次連線被誤判為已在監聽。
   notificationHandlers.clear();
   state(false);
@@ -939,3 +1027,26 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('focus', refreshWeatherIfOverdue);
 window.addEventListener('pageshow', refreshWeatherIfOverdue);
+
+
+// PM 趨勢圖：切換指標與時間範圍，不影響 BLE 控制流程。
+document.querySelectorAll('[data-pm-metric]').forEach(button => {
+  button.addEventListener('click', () => {
+    document.querySelectorAll('[data-pm-metric]').forEach(item => {
+      item.classList.toggle('active', item === button);
+      item.setAttribute('aria-pressed', item === button ? 'true' : 'false');
+    });
+    renderPmHistory();
+  });
+});
+document.querySelectorAll('[data-pm-range]').forEach(button => {
+  button.addEventListener('click', () => {
+    pmHistoryRange = Number(button.dataset.pmRange);
+    document.querySelectorAll('[data-pm-range]').forEach(item => {
+      item.classList.toggle('active', item === button);
+      item.setAttribute('aria-pressed', item === button ? 'true' : 'false');
+    });
+    renderPmHistory();
+  });
+});
+renderPmHistory();
