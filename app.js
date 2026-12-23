@@ -2,70 +2,110 @@ const $ = id => document.getElementById(id);
 let device = null, server = null, selectedWriteCharacteristic = null;
 const notificationHandlers = new Map();
 
-// 跨分頁設備鎖：以 Web Locks API 保證同一個 Bluetooth device.id 同時只有一個分頁持有。
-// 不同 device.id 使用不同鎖，因此多台 PuriCare Mini 可在不同分頁同時連線。
+// 跨分頁設備鎖：IndexedDB readwrite transaction 保證同一設備的搶鎖操作原子化。
+// 鎖定範圍是同一個瀏覽器、同一個網站 origin；不同 BluetoothDevice.id 可獨立連線。
 const tabId = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
+const lockOwner = `${tabId}:${Date.now()}:${Math.random()}`;
+const LOCK_DB_NAME = 'puricare-cross-tab-locks';
+const LOCK_STORE_NAME = 'deviceLocks';
+const LOCK_LEASE_MS = 15000;
+const LOCK_RENEW_MS = 4000;
 let heldDeviceLock = null;
 let fallbackLeaseTimer = null;
-const LOCK_LEASE_MS = 10000;
+let lockDbPromise = null;
+
 function deviceLockName(deviceId) { return `puricare-ble-device:${deviceId}`; }
-async function acquireDeviceLock(deviceId) {
-  const name = deviceLockName(deviceId);
-  if (navigator.locks?.request) {
-    let resolveAcquired;
-    let releaseHold;
-    const acquired = new Promise(resolve => { resolveAcquired = resolve; });
-    const hold = new Promise(resolve => { releaseHold = resolve; });
-    const request = navigator.locks.request(name, { mode: 'exclusive', ifAvailable: true }, async lock => {
-      if (!lock) { resolveAcquired(false); return; }
-      heldDeviceLock = { type: 'web-lock', release: releaseHold, deviceId };
-      resolveAcquired(true);
-      await hold;
-      heldDeviceLock = null;
-    });
-    request.catch(error => { resolveAcquired(false); log(`跨分頁鎖定錯誤：${error.message}`); });
-    if (await acquired) return true;
-    return false;
-  }
-  // 舊版瀏覽器的租約備援；Web Locks 為首選，避免 localStorage 的非原子競爭。
-  const key = `puricare-device-lock:${deviceId}`;
-  const now = Date.now();
-  let current = null;
-  try { current = JSON.parse(localStorage.getItem(key) || 'null'); } catch {}
-  if (current && current.tabId !== tabId && current.expiresAt > now) return false;
-  const lease = { tabId, expiresAt: now + LOCK_LEASE_MS };
-  localStorage.setItem(key, JSON.stringify(lease));
-  let verify = null;
-  try { verify = JSON.parse(localStorage.getItem(key) || 'null'); } catch {}
-  if (verify?.tabId !== tabId) return false;
-  heldDeviceLock = { type: 'lease', key, deviceId };
-  fallbackLeaseTimer = setInterval(() => {
-    if (!heldDeviceLock || heldDeviceLock.type !== 'lease') return;
-    let owner = null;
-    try { owner = JSON.parse(localStorage.getItem(key) || 'null'); } catch {}
-    if (owner?.tabId !== tabId) {
-      clearInterval(fallbackLeaseTimer);
-      fallbackLeaseTimer = null;
-      if (device?.gatt?.connected) device.gatt.disconnect();
-      return;
-    }
-    localStorage.setItem(key, JSON.stringify({ tabId, expiresAt: Date.now() + LOCK_LEASE_MS }));
-  }, 3000);
-  return true;
+
+function openLockDb() {
+  if (lockDbPromise) return lockDbPromise;
+  lockDbPromise = new Promise((resolve, reject) => {
+    if (!window.indexedDB) { reject(new Error('此瀏覽器不支援 IndexedDB')); return; }
+    const request = indexedDB.open(LOCK_DB_NAME, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(LOCK_STORE_NAME)) {
+        db.createObjectStore(LOCK_STORE_NAME, { keyPath: 'key' });
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('無法開啟跨分頁鎖定資料庫'));
+    request.onblocked = () => reject(new Error('跨分頁鎖定資料庫升級被其他分頁阻擋'));
+  });
+  return lockDbPromise;
 }
-function releaseDeviceLock() {
-  if (!heldDeviceLock) return;
-  const lock = heldDeviceLock;
-  heldDeviceLock = null;
-  if (fallbackLeaseTimer) { clearInterval(fallbackLeaseTimer); fallbackLeaseTimer = null; }
-  if (lock.type === 'web-lock') lock.release();
-  else {
-    let owner = null;
-    try { owner = JSON.parse(localStorage.getItem(lock.key) || 'null'); } catch {}
-    if (owner?.tabId === tabId) localStorage.removeItem(lock.key);
+
+async function updateLockRecord(deviceId, operation) {
+  const db = await openLockDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(LOCK_STORE_NAME, 'readwrite');
+    const store = tx.objectStore(LOCK_STORE_NAME);
+    const key = deviceLockName(deviceId);
+    let result = false;
+    const get = store.get(key);
+    get.onsuccess = () => {
+      const current = get.result;
+      result = operation(store, key, current);
+    };
+    tx.oncomplete = () => resolve(result);
+    tx.onerror = () => reject(tx.error || new Error('跨分頁鎖定交易失敗'));
+    tx.onabort = () => reject(tx.error || new Error('跨分頁鎖定交易中止'));
+  });
+}
+
+async function acquireDeviceLock(deviceId) {
+  if (!deviceId) throw new Error('無法取得設備識別碼，取消連線以避免重複控制。');
+  if (heldDeviceLock) {
+    if (heldDeviceLock.deviceId === deviceId) return true;
+    throw new Error('目前分頁已持有另一台設備的控制權，請先中斷連線。');
+  }
+  try {
+    const acquired = await updateLockRecord(deviceId, (store, key, current) => {
+      const now = Date.now();
+      if (current && current.owner !== lockOwner && current.expiresAt > now) return false;
+      store.put({ key, owner: lockOwner, deviceId, expiresAt: now + LOCK_LEASE_MS });
+      return true;
+    });
+    if (!acquired) return false;
+    heldDeviceLock = { type: 'indexeddb', deviceId };
+    fallbackLeaseTimer = setInterval(async () => {
+      const lock = heldDeviceLock;
+      if (!lock || lock.deviceId !== deviceId) return;
+      try {
+        const renewed = await updateLockRecord(deviceId, (store, key, current) => {
+          if (current?.owner !== lockOwner) return false;
+          store.put({ key, owner: lockOwner, deviceId, expiresAt: Date.now() + LOCK_LEASE_MS });
+          return true;
+        });
+        if (!renewed) {
+          releaseDeviceLock();
+          if (device?.gatt?.connected) device.gatt.disconnect();
+          $('connectionNotice').textContent = '設備控制權已被其他分頁取得，已中斷本分頁連線';
+        }
+      } catch (error) {
+        log(`設備鎖續租失敗：${error.message}`);
+      }
+    }, LOCK_RENEW_MS);
+    return true;
+  } catch (error) {
+    // 無法確認鎖定狀態時採取 fail-closed：不允許繼續連線。
+    log(`跨分頁鎖定無法使用：${error.message}`);
+    throw new Error('無法確認設備是否由其他分頁使用，為避免重複連線，已取消連線。');
   }
 }
 
+function releaseDeviceLock() {
+  const lock = heldDeviceLock;
+  if (!lock) return;
+  heldDeviceLock = null;
+  if (fallbackLeaseTimer) { clearInterval(fallbackLeaseTimer); fallbackLeaseTimer = null; }
+  if (lock.type === 'indexeddb') {
+    // 正常斷線時刪除鎖；若分頁遭強制終止，租約會在 15 秒後逾期。
+    updateLockRecord(lock.deviceId, (store, key, current) => {
+      if (current?.owner === lockOwner) store.delete(key);
+      return true;
+    }).catch(error => log(`釋放設備鎖失敗（將由租約逾期回收）：${error.message}`));
+  }
+}
 let resumeBlePromise = null;
 const PURICARE_SERVICE = '6a400001-b5a3-f393-e0a9-e50e24dcca9e';
 const UART_TX = '6a400002-b5a3-f393-e0a9-e50e24dcca9e';
@@ -282,6 +322,9 @@ async function connect() {
     if (error.message.includes('其他分頁')) {
       $('connectionNotice').textContent = '此設備已在其他分頁連線中';
       alert('此設備已在其他分頁連線中');
+    } else if (error.message.includes('避免重複連線')) {
+      $('connectionNotice').textContent = error.message;
+      alert(error.message);
     }
     log(`連線取消或失敗：${error.name || 'Error'} ${error.message}`);
   }
