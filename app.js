@@ -1,6 +1,71 @@
 const $ = id => document.getElementById(id);
 let device = null, server = null, selectedWriteCharacteristic = null;
 const notificationHandlers = new Map();
+
+// 跨分頁設備鎖：以 Web Locks API 保證同一個 Bluetooth device.id 同時只有一個分頁持有。
+// 不同 device.id 使用不同鎖，因此多台 PuriCare Mini 可在不同分頁同時連線。
+const tabId = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
+let heldDeviceLock = null;
+let fallbackLeaseTimer = null;
+const LOCK_LEASE_MS = 10000;
+function deviceLockName(deviceId) { return `puricare-ble-device:${deviceId}`; }
+async function acquireDeviceLock(deviceId) {
+  const name = deviceLockName(deviceId);
+  if (navigator.locks?.request) {
+    let resolveAcquired;
+    let releaseHold;
+    const acquired = new Promise(resolve => { resolveAcquired = resolve; });
+    const hold = new Promise(resolve => { releaseHold = resolve; });
+    const request = navigator.locks.request(name, { mode: 'exclusive', ifAvailable: true }, async lock => {
+      if (!lock) { resolveAcquired(false); return; }
+      heldDeviceLock = { type: 'web-lock', release: releaseHold, deviceId };
+      resolveAcquired(true);
+      await hold;
+      heldDeviceLock = null;
+    });
+    request.catch(error => { resolveAcquired(false); log(`跨分頁鎖定錯誤：${error.message}`); });
+    if (await acquired) return true;
+    return false;
+  }
+  // 舊版瀏覽器的租約備援；Web Locks 為首選，避免 localStorage 的非原子競爭。
+  const key = `puricare-device-lock:${deviceId}`;
+  const now = Date.now();
+  let current = null;
+  try { current = JSON.parse(localStorage.getItem(key) || 'null'); } catch {}
+  if (current && current.tabId !== tabId && current.expiresAt > now) return false;
+  const lease = { tabId, expiresAt: now + LOCK_LEASE_MS };
+  localStorage.setItem(key, JSON.stringify(lease));
+  let verify = null;
+  try { verify = JSON.parse(localStorage.getItem(key) || 'null'); } catch {}
+  if (verify?.tabId !== tabId) return false;
+  heldDeviceLock = { type: 'lease', key, deviceId };
+  fallbackLeaseTimer = setInterval(() => {
+    if (!heldDeviceLock || heldDeviceLock.type !== 'lease') return;
+    let owner = null;
+    try { owner = JSON.parse(localStorage.getItem(key) || 'null'); } catch {}
+    if (owner?.tabId !== tabId) {
+      clearInterval(fallbackLeaseTimer);
+      fallbackLeaseTimer = null;
+      if (device?.gatt?.connected) device.gatt.disconnect();
+      return;
+    }
+    localStorage.setItem(key, JSON.stringify({ tabId, expiresAt: Date.now() + LOCK_LEASE_MS }));
+  }, 3000);
+  return true;
+}
+function releaseDeviceLock() {
+  if (!heldDeviceLock) return;
+  const lock = heldDeviceLock;
+  heldDeviceLock = null;
+  if (fallbackLeaseTimer) { clearInterval(fallbackLeaseTimer); fallbackLeaseTimer = null; }
+  if (lock.type === 'web-lock') lock.release();
+  else {
+    let owner = null;
+    try { owner = JSON.parse(localStorage.getItem(lock.key) || 'null'); } catch {}
+    if (owner?.tabId === tabId) localStorage.removeItem(lock.key);
+  }
+}
+
 let resumeBlePromise = null;
 const PURICARE_SERVICE = '6a400001-b5a3-f393-e0a9-e50e24dcca9e';
 const UART_TX = '6a400002-b5a3-f393-e0a9-e50e24dcca9e';
@@ -166,11 +231,25 @@ function deviceAlias(target, index) {
 
 async function connectToDevice(target) {
   if (!target) throw new Error('請選擇一台 PuriCare Mini。');
+  if (!await acquireDeviceLock(target.id)) {
+    $('connect').disabled = false;
+    $('state').textContent = '● 設備由其他分頁使用';
+    $('connectionNotice').textContent = '此設備已在其他分頁連線中';
+    throw new Error('此設備已在其他分頁連線中');
+  }
+  $('connectionNotice').textContent = '';
   device = target;
   device.addEventListener('gattserverdisconnected', onDisconnected);
   const alias = deviceAlias(target, 0);
   log(`選取 ${alias}，正在連線…`);
-  server = await device.gatt.connect();
+  try {
+    server = await device.gatt.connect();
+  } catch (error) {
+    releaseDeviceLock();
+    device.removeEventListener('gattserverdisconnected', onDisconnected);
+    device = null;
+    throw error;
+  }
   state(true, alias);
   log('BLE 連線成功');
   await listServices();
@@ -200,11 +279,17 @@ async function connect() {
     await pairDevice();
   } catch (error) {
     $('connect').disabled = false;
+    if (error.message.includes('其他分頁')) {
+      $('connectionNotice').textContent = '此設備已在其他分頁連線中';
+      alert('此設備已在其他分頁連線中');
+    }
     log(`連線取消或失敗：${error.name || 'Error'} ${error.message}`);
   }
 }
 
 function onDisconnected() {
+  releaseDeviceLock();
+  $('connectionNotice').textContent = '';
   // 清除舊連線的事件監聽紀錄，避免下次連線被誤判為已在監聽。
   notificationHandlers.clear();
   state(false);
@@ -215,6 +300,7 @@ function onDisconnected() {
   $('modeGlyph').textContent = '—';
   $('modeHint').textContent = '連線後顯示設備目前模式';
   server = null;
+  device = null;
   selectedWriteCharacteristic = null;
   $('writeTarget').value = '';
   $('sendHex').disabled = true;
@@ -718,6 +804,7 @@ async function sendHex() {
 $('filterReset').addEventListener('click', resetFilterLife);
 $('connect').addEventListener('click', connect);
 $('disconnect').addEventListener('click', () => { if (device?.gatt?.connected) device.gatt.disconnect(); else onDisconnected(); });
+window.addEventListener('pagehide', () => { if (device?.gatt?.connected) device.gatt.disconnect(); releaseDeviceLock(); });
 $('refresh').addEventListener('click', () => listServices().catch(error => log(error.message)));
 $('sendHex').addEventListener('click', sendHex);
 document.querySelectorAll('[data-command]').forEach(button => {

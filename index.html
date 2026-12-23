@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#087f8c"><title>PuriCare Mini Web</title><link rel="stylesheet" href="styles.css"></head>
 <body><main class="wrap">
-<header><div class="brand"><b class="lg">LG</b><div><strong>PuriCare <span>mini</span></strong><small>WEB BLUETOOTH CONTROLLER</small></div></div><span id="state" class="pill">● 尚未連線</span></header>
-<section class="hero"><div><small>AIR CARE · PERSONAL DEVICE</small><h1>空氣品質 及時監測</h1><p>透過電腦藍牙直接連接你的 PuriCare Mini。</p><button id="connect">選擇並連接設備</button> <button id="disconnect" disabled>中斷連線</button></div><aside class="weather-widget" aria-label="天氣資訊">
+<header><div class="brand"><b class="lg">LG</b><div><strong>PuriCare <span>mini</span></strong><small>WEB BLUETOOTH COMPANION · V1.39.0</small></div></div><span id="state" class="pill">● 尚未連線</span></header>
+<section class="hero"><div><small>AIR CARE · PERSONAL DEVICE</small><h1>空氣品質 及時監測</h1><p>透過電腦藍牙直接連接你的 PuriCare Mini。</p><button id="connect">選擇並連接設備</button> <button id="disconnect" disabled>中斷連線</button><p id="connectionNotice" class="connection-notice" role="status" aria-live="polite"></p></div><aside class="weather-widget" aria-label="天氣資訊">
   <div class="weather-top"><div><small>LOCAL WEATHER</small><h2>即時天氣</h2></div><span id="weatherIcon" class="weather-icon">☁</span></div>
   <div class="weather-main"><strong id="weatherTemp">--°</strong><span id="weatherDesc">取得天氣中</span></div>
   <div class="weather-details"><span>體感 <b id="weatherFeels">--°</b></span><span>濕度 <b id="weatherHumidity">--%</b></span><span>降雨機率 <b id="weatherRain">--%</b></span><span>最高 <b id="weatherMax">--°</b></span><span>最低 <b id="weatherMin">--°</b></span></div>
