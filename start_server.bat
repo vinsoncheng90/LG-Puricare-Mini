@@ -27,8 +27,6 @@ echo URL: http://localhost:8000/
 echo.
 "%PS%" -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%~dp0server.ps1"
 set "EXITCODE=%ERRORLEVEL%"
-echo.
-echo Server stopped. Exit code: %EXITCODE%
 endlocal
 exit /b %EXITCODE%
 

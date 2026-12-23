@@ -3,6 +3,7 @@ $root = (Resolve-Path -LiteralPath $PSScriptRoot).Path
 $address = [System.Net.IPAddress]::Parse('127.0.0.1')
 $port = 8000
 $listener = [System.Net.Sockets.TcpListener]::new($address, $port)
+$prevTreatCtrlC = [Console]::TreatControlCAsInput
 
 function Get-ContentType([string]$path) {
     switch ([System.IO.Path]::GetExtension($path).ToLowerInvariant()) {
@@ -19,15 +20,31 @@ function Get-ContentType([string]$path) {
     }
 }
 
+function Test-CtrlCPressed {
+    while ([Console]::KeyAvailable) {
+        $key = [Console]::ReadKey($true)
+        if ($key.Modifiers -band [ConsoleModifiers]::Control -and $key.Key -eq [ConsoleKey]::C) {
+            return $true
+        }
+    }
+    return $false
+}
+
+$stoppedByCtrlC = $false
+
 try {
+    [Console]::TreatControlCAsInput = $true
     $listener.Start()
     Write-Host "PuriCare Mini Web 已啟動：http://localhost:$port" -ForegroundColor Green
     Write-Host '伺服器執行中；按 Ctrl+C 可停止。'
     Start-Process "http://localhost:$port/"
 
-    # Use Pending() polling rather than blocking indefinitely in AcceptTcpClient().
-    # This lets PowerShell process Ctrl+C promptly.
     while ($true) {
+        if (Test-CtrlCPressed) {
+            $stoppedByCtrlC = $true
+            break
+        }
+
         if (-not $listener.Pending()) {
             Start-Sleep -Milliseconds 100
             continue
@@ -60,7 +77,6 @@ try {
                 $relative = $urlPath.TrimStart('/').Replace('/', [System.IO.Path]::DirectorySeparatorChar)
                 $filePath = [System.IO.Path]::GetFullPath((Join-Path $root $relative))
 
-                # Include a directory separator in the prefix check to prevent path-prefix traversal.
                 $rootPrefix = $root.TrimEnd([System.IO.Path]::DirectorySeparatorChar) + [System.IO.Path]::DirectorySeparatorChar
                 if (
                     -not $filePath.StartsWith($rootPrefix, [System.StringComparison]::OrdinalIgnoreCase) -and
@@ -99,8 +115,6 @@ try {
     Write-Host "無法啟動連接埠 $port。可能已被其他程式使用。" -ForegroundColor Red
     Write-Host $_.Exception.Message -ForegroundColor Red
 } catch {
-    # Ctrl+C interrupts the running PowerShell pipeline. The finally block below
-    # still stops the listener; avoid printing a scary error for normal shutdown.
     if ($_.Exception -and $_.Exception.Message -notmatch 'PipelineStopped|操作已被使用者取消|operation was canceled') {
         Write-Host '伺服器發生未預期錯誤：' -ForegroundColor Red
         Write-Host ($_ | Out-String) -ForegroundColor Red
@@ -110,4 +124,16 @@ try {
         try { $listener.Stop() } catch {}
     }
     Write-Host 'PuriCare Mini Web 伺服器已停止。' -ForegroundColor Yellow
+
+    if ($stoppedByCtrlC) {
+        Write-Host '再按一次 Ctrl+C 可關閉視窗。' -ForegroundColor DarkGray
+        while ($true) {
+            if (Test-CtrlCPressed) {
+                break
+            }
+            Start-Sleep -Milliseconds 100
+        }
+    }
+
+    try { [Console]::TreatControlCAsInput = $prevTreatCtrlC } catch {}
 }
