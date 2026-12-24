@@ -1,7 +1,11 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#087f8c"><title>PuriCare Mini Web</title><link rel="stylesheet" href="styles.css"></head>
 <body><main class="wrap">
-<header><div class="brand"><b class="lg">LG</b><div><strong>PuriCare <span>mini</span></strong><small>WEB BLUETOOTH COMPANION · V1.39.0</small></div></div><span id="state" class="pill">● 尚未連線</span></header>
+<header><div class="brand"><b class="lg">LG</b><div><strong>PuriCare <span>mini</span></strong><small>WEB BLUETOOTH COMPANION · V1.39.0</small></div></div><nav class="main-tabs" aria-label="主要頁面">
+  <button type="button" class="main-tab active" data-page="dashboardPage" aria-selected="true">設備總覽</button>
+  <button type="button" class="main-tab" data-page="manualPage" aria-selected="false">使用說明書</button>
+</nav><span id="state" class="pill">● 尚未連線</span></header>
+<div id="dashboardPage" class="main-page active">
 <section class="hero"><div><small>AIR CARE · PERSONAL DEVICE</small><h1>空氣品質 及時監測</h1><p>透過電腦藍牙直接連接你的 PuriCare Mini。</p><button id="connect">選擇並連接設備</button> <button id="disconnect" disabled>中斷連線</button><p id="connectionNotice" class="connection-notice" role="status" aria-live="polite"></p></div><aside class="weather-widget" aria-label="天氣資訊">
   <div class="weather-top"><div><small>LOCAL WEATHER</small><h2>即時天氣</h2></div><span id="weatherIcon" class="weather-icon">☁</span></div>
   <div class="weather-main"><strong id="weatherTemp">--°</strong><span id="weatherDesc">取得天氣中</span></div>
@@ -51,4 +55,175 @@
 <section class="panel debug-section" hidden><div class="panelhead"><h2>GATT 服務與特徵值</h2><span id="count" class="tag">0 characteristics</span></div><p class="hint">WRITE 僅提供原始十六進位資料傳送；請只傳送已確認的封包。NOTIFY 可即時接收設備資料。</p><div class="tablewrap"><table><thead><tr><th>Characteristic UUID</th><th>屬性</th><th>Service UUID</th><th>操作</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="empty">連線後顯示已授權的 GATT 特徵值。</td></tr></tbody></table></div></section>
 <section class="panel debug-section" hidden><div class="panelhead"><h2>原始資料工作區</h2><span class="tag">HEX</span></div><label for="writeTarget">寫入目標 Characteristic UUID</label><input id="writeTarget" placeholder="從上方 GATT 清單選擇可寫入特徵值" readonly><label for="writeHex">要傳送的十六進位資料</label><input id="writeHex" placeholder="例如：01 02 0A FF" spellcheck="false"><p class="hint">可輸入空格或不加空格；只接受完整的十六進位 Byte（00–FF）。</p><button id="sendHex" disabled>傳送原始資料</button><p id="writeStatus" class="summary">尚未選擇可寫入的特徵值</p></section>
 <section class="panel debug-section" hidden><div class="panelhead"><h2>通訊紀錄</h2><button id="clear" class="clear">清除紀錄</button></div><div id="log"><p>網頁已載入。請使用最新版 Chrome 或 Edge，並確認電腦藍牙已開啟。</p></div></section>
-<footer>PERSONAL AIR CARE · LOCAL WEB APP · V1.39.0</footer></main><script src="app.js"></script></body></html>
+<footer>PERSONAL AIR CARE · LOCAL WEB APP · V1.39.0</footer></div><section id="manualPage" class="main-page manual-page" hidden>
+  <section class="manual-hero">
+    <div>
+      <small>LG PURICARE MINI · USER GUIDE</small>
+      <h1>使用說明書</h1>
+      <p>將原廠操作資訊整理成容易查找的線上指南。</p>
+      <div class="manual-meta"><span>適用型號：AP151MWA1 / AP151MBA1</span><span>依 LG 原廠手冊整理</span></div>
+    </div>
+    <div class="manual-hero-icon" aria-hidden="true">
+  <span class="manual-book">📖</span>
+</div>
+  </section>
+  <div class="manual-tools">
+    <label class="manual-search-label" for="manualSearch">搜尋說明內容</label>
+    <input id="manualSearch" type="search" placeholder="例如：充電、藍牙、濾網、紅燈…" autocomplete="off">
+    <p id="manualSearchHint" class="manual-search-hint">輸入關鍵字即可篩選下方章節。</p>
+  </div>
+  <div class="manual-layout">
+    <aside class="manual-index">
+      <b>快速目錄</b>
+      <a href="#manual-intro">產品與按鍵</a>
+      <a href="#manual-operation">日常操作</a>
+      <a href="#manual-air">空氣品質燈號</a>
+      <a href="#manual-battery">電池與充電</a>
+      <a href="#manual-filter">濾網保養</a>
+      <a href="#manual-care">清潔與收納</a>
+      <a href="#manual-trouble">故障排除</a>
+      <a href="#manual-spec">產品規格</a>
+    </aside>
+    <div class="manual-content">
+      <article class="manual-card manual-section" id="manual-intro" data-search="產品介紹 型號 按鍵 電源 風速 指示燈 進風 出風 感測器">
+        <div class="manual-card-head"><span class="manual-number">01</span><div><small>OVERVIEW</small><h2>產品與按鍵</h2></div></div>
+        <p>LG PuriCare Mini 是可攜式空氣清淨機。機身包含空氣品質燈、出風口、進風口、懸浮微粒感測器、濾網蓋、充電孔與操作按鍵。</p>
+        <div class="manual-feature-grid">
+          <div><b>電源鍵</b><span>啟動或停止設備。</span></div>
+          <div><b>風速鍵</b><span>切換自動、弱風、強風及快速模式。</span></div>
+          <div><b>空氣品質燈</b><span>以綠、黃、橘、紅四種顏色表示空氣品質。</span></div>
+          <div><b>藍牙指示燈</b><span>與手機完成藍牙連線時亮起。</span></div>
+        </div>
+        <p class="manual-note">提示：長按風速鍵約 3 秒可啟動藍牙配對模式；指示燈閃爍時可在手機 App 中搜尋設備。</p>
+      </article>
+
+      <article class="manual-card manual-section" id="manual-operation" data-search="操作 開機 關機 自動 AUTO 弱風 LOW 強風 HIGH 快速 TURBO 30分鐘">
+        <div class="manual-card-head"><span class="manual-number">02</span><div><small>OPERATION</small><h2>日常操作</h2></div></div>
+        <div class="manual-step"><span>1</span><div><b>啟動設備</b><p>按下電源鍵即可啟動。依原廠說明，開機後會進入上次使用的風速設定；首次開機預設為自動模式。</p></div></div>
+        <div class="manual-step"><span>2</span><div><b>切換風速</b><p>運轉時按風速鍵，依序切換：自動（Auto）→ 弱風（Low）→ 強風（High）→ 快速（Turbo）。</p></div></div>
+        <div class="manual-step"><span>3</span><div><b>快速模式</b><p>快速模式會以較強風量運轉約 30 分鐘，之後返回先前模式。</p></div></div>
+        <div class="manual-step"><span>4</span><div><b>藍牙配對</b><p>開啟手機藍牙與 PuriCare Mini App，長按機身風速鍵約 3 秒，待藍牙燈閃爍後依 App 指示完成配對。配對時讓手機靠近設備。</p></div></div>
+        <p class="manual-note">本網站的網頁控制器是社群自製介面，非 LG 官方軟體；網頁上的控制選項以目前已驗證的設備通訊功能為準。</p>
+      </article>
+
+      <article class="manual-card manual-section" id="manual-air" data-search="空氣品質 污染程度 燈號 綠色 良好 黃色 一般 橘色 差 紅色 非常不好 PM1 PM2.5 PM10">
+        <div class="manual-card-head"><span class="manual-number">03</span><div><small>AIR QUALITY</small><h2>空氣品質燈號</h2></div></div>
+        <p>原廠手冊說明，機身空氣品質指示燈以四種顏色顯示懸浮微粒濃度所對應的空氣品質等級。</p>
+        <div class="manual-air-levels">
+          <div><i class="air-dot good"></i><b>綠色</b><span>良好</span></div>
+          <div><i class="air-dot normal"></i><b>黃色</b><span>一般</span></div>
+          <div><i class="air-dot bad"></i><b>橘色</b><span>差</span></div>
+          <div><i class="air-dot verybad"></i><b>紅色</b><span>非常不好</span></div>
+        </div>
+        <p>開機後感測器需要約 30 秒穩定，期間空氣品質燈可能先顯示白色，之後才依偵測結果變色。</p>
+        <p class="manual-note">本網站另顯示 PM1.0、PM2.5、PM10 數值與分級。網頁中的各項數值分級門檻，請以設備頁面顯示的標準為準；原廠手冊的燈號分級不等同於政府即時 AQI 指標。</p>
+      </article>
+
+      <article class="manual-card manual-section" id="manual-battery" data-search="電池 充電 USB Type C DC IN 5V 1.8A 電量 綠燈 橘燈 紅燈">
+        <div class="manual-card-head"><span class="manual-number">04</span><div><small>BATTERY & CHARGING</small><h2>電池與充電</h2></div></div>
+        <p>使用 USB 線連接機身 DC IN 5V 充電孔。原廠手冊建議使用額定 5V、1.8A 的電源供應器。</p>
+        <div class="manual-feature-grid">
+          <div><b>約 4 小時</b><span>充電時間（依使用狀況可能不同）</span></div>
+          <div><b>約 8 小時</b><span>弱風模式續航（滿電時）</span></div>
+          <div><b>約 2 小時</b><span>強風模式續航（滿電時）</span></div>
+          <div><b>3,600mAh</b><span>內建充電式電池典型容量</span></div>
+        </div>
+        <ul class="manual-bullets">
+          <li>充電中紅燈亮起；充電完成後綠燈亮起。</li>
+          <li>電量高於 70%：綠燈；15%～70%：橘燈；低於 15%：紅燈閃爍。</li>
+          <li>電池為內建式，請勿自行拆卸或更換。</li>
+          <li>若使用電腦或車用 USB 供電，可能因電流較低而延長充電時間。</li>
+        </ul>
+      </article>
+
+      <article class="manual-card manual-section" id="manual-filter" data-search="濾網 清潔 更換 保養 吸塵器 軟毛刷 六個月 濾網蓋 重置">
+        <div class="manual-card-head"><span class="manual-number">05</span><div><small>FILTER CARE</small><h2>濾網保養</h2></div></div>
+        <div class="manual-step"><span>1</span><div><b>拆下濾網蓋</b><p>先關閉設備並拔除 USB 線，再鬆開機背濾網蓋卡榫，取下外蓋。</p></div></div>
+        <div class="manual-step"><span>2</span><div><b>清潔濾網</b><p>原廠建議每月檢查濾網，可使用吸塵器或軟毛刷清除表面灰塵。請勿用水清洗濾網。</p></div></div>
+        <div class="manual-step"><span>3</span><div><b>更換濾網</b><p>取出舊濾網，將新濾網的塑膠包裝完全拆除，並讓把手朝外、朝上裝回，再扣回濾網蓋。</p></div></div>
+        <div class="manual-step"><span>4</span><div><b>重置濾網狀態</b><p>原廠手冊說明，完成更換後需在原廠 App 的濾網管理中執行濾網更換重置。</p></div></div>
+        <p class="manual-note warning">注意：目前網頁控制器的濾網重置功能可能與原廠 App 的操作不同，請以網頁實際驗證結果為準，不要將尚未確認的重置動作視為已成功。</p>
+      </article>
+
+      <article class="manual-card manual-section" id="manual-care" data-search="清潔 外觀 收納 保存 濕氣 水 清潔劑">
+        <div class="manual-card-head"><span class="manual-number">06</span><div><small>CLEANING & STORAGE</small><h2>清潔與收納</h2></div></div>
+        <ul class="manual-bullets">
+          <li>以吸塵器清除進風口與出風口的灰塵，外殼使用柔軟乾布擦拭。</li>
+          <li>不可直接對機身噴水，也不要讓水或其他液體進入機體。</li>
+          <li>避免使用強效清潔劑、溶劑或揮發性化學品。</li>
+          <li>長期不使用時，先在乾燥、空氣清潔的環境運轉至少一小時，再拔除充電線。</li>
+          <li>長期收納前，長按電源鍵約 5 秒完全關機，並放置於乾燥、避免陽光直射處。</li>
+          <li>若長時間未使用，原廠建議每 6 個月將電池充滿一次。</li>
+        </ul>
+      </article>
+
+      <article class="manual-card manual-section" id="manual-trouble" data-search="故障排除 無法開機 噪音 空氣品質 紅燈 PM 濃度 藍牙 配對 異味">
+        <div class="manual-card-head"><span class="manual-number">07</span><div><small>TROUBLESHOOTING</small><h2>常見問題與故障排除</h2></div></div>
+        <details class="manual-faq"><summary>設備無法運轉</summary><p>先為電池充電，確認環境溫度沒有過高或過低，並確認使用符合規格的 5V、1.8A 電源供應器。</p></details>
+        <details class="manual-faq"><summary>最低風速仍然很吵</summary><p>檢查並清潔超細濾網；若清潔後仍有異常噪音，依原廠建議更換濾網。</p></details>
+        <details class="manual-faq"><summary>空氣品質燈一直顯示紅色</summary><p>若微粒濃度超出設備可處理範圍，燈號可能不會立即改變。可嘗試重新啟動設備，並避免在設備附近使用噴霧產品。</p></details>
+        <details class="manual-faq"><summary>PM 數值長時間沒有變化</summary><p>密閉且空氣交換較少的環境，數值可能維持不變；烹飪、加濕器、噴霧、室外污染與空氣流動也會影響讀值。</p></details>
+        <details class="manual-faq"><summary>藍牙無法配對</summary><p>確認手機藍牙已開啟，重新啟動手機藍牙並再次嘗試；配對時讓手機靠近設備，並移除可能造成干擾的障礙物。</p></details>
+        <details class="manual-faq"><summary>出風口或濾網有異味</summary><p>先保持室內通風，檢查濾網狀態；若異味持續，依原廠建議更換濾網。</p></details>
+      </article>
+
+      <article class="manual-card manual-section" id="manual-spec" data-search="規格 尺寸 重量 電壓 功率 電池 型號 AP151MWA1 AP151MBA1">
+        <div class="manual-card-head"><span class="manual-number">08</span><div><small>SPECIFICATIONS</small><h2>產品規格</h2></div></div>
+        <div class="manual-spec-table">
+          <div><span>適用型號</span><b>AP151MWA1 / AP151MBA1</b></div>
+          <div><span>尺寸（寬 × 深 × 高）</span><b>69 × 64 × 200 mm</b></div>
+          <div><span>重量</span><b>約 530 g</b></div>
+          <div><span>額定輸入</span><b>DC 5V / 1.8A</b></div>
+          <div><span>額定功率</span><b>12 W</b></div>
+          <div><span>電池</span><b>內建可充電式鋰電池</b></div>
+          <div><span>空氣品質燈</span><b>綠 / 黃 / 橘 / 紅</b></div>
+        </div>
+      </article>
+      <div class="manual-source">
+        <b>資料來源與版本說明</b>
+        <p>本頁為方便閱讀而整理的非官方中文操作指南，內容依 LG PuriCare Mini 原廠使用手冊及 LG 台灣產品資訊整理，並非原廠完整手冊。不同型號或地區版本可能略有差異。</p>
+        <a href="https://www.lg.com/tw/support/product-support/cs-AP151MWA1/" target="_blank" rel="noopener">LG 台灣官方支援與繁體中文手冊</a>
+        <a href="https://gscs-b2c.lge.com/open/downloadFile?fileId=cjiu0Yw3rTPk5upmOvq9A" target="_blank" rel="noopener">LG 原廠中文使用手冊（PDF）</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main><script src="app.js"></script><script>
+(() => {
+  const tabs = [...document.querySelectorAll('.main-tab')];
+  const pages = [...document.querySelectorAll('.main-page')];
+  function showPage(id) {
+    pages.forEach(page => {
+      const active = page.id === id;
+      page.classList.toggle('active', active);
+      page.hidden = !active;
+    });
+    tabs.forEach(tab => {
+      const active = tab.dataset.page === id;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+    if (id === 'manualPage') window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+  tabs.forEach(tab => tab.addEventListener('click', () => showPage(tab.dataset.page)));
+  document.querySelectorAll('.manual-index a').forEach(link => link.addEventListener('click', event => {
+    event.preventDefault();
+    const target = document.querySelector(link.getAttribute('href'));
+    if (target) target.scrollIntoView({behavior: 'smooth', block: 'start'});
+  }));
+  const search = document.getElementById('manualSearch');
+  const sections = [...document.querySelectorAll('.manual-section')];
+  const hint = document.getElementById('manualSearchHint');
+  search.addEventListener('input', () => {
+    const q = search.value.trim().toLocaleLowerCase();
+    let count = 0;
+    sections.forEach(section => {
+      const haystack = (section.innerText + ' ' + (section.dataset.search || '')).toLocaleLowerCase();
+      const match = !q || haystack.includes(q);
+      section.hidden = !match;
+      if (match) count++;
+    });
+    hint.textContent = q ? `找到 ${count} 個相關章節。` : '輸入關鍵字即可篩選下方章節。';
+  });
+})();
+</script></body></html>
