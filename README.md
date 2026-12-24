@@ -137,7 +137,7 @@ Web Bluetooth 的支援會因作業系統及瀏覽器而異。本專案主要以
 - 天氣服務暫時無法回應時，頁面會顯示更新失敗並安排重試。
 
 ### 直接開啟 index.html 不正常
-如果直接開啟 index.html 無法正常使用，請改用 GitHub Pages 的 HTTPS 網址，或執行 `start_server.bat` 後開啟 `http://localhost:8000/`。
+請改用 GitHub Pages 的 HTTPS 網址，或執行 `start_server.bat` 後開啟 `http://localhost:8000/`。不要直接雙擊 HTML 檔案測試藍牙功能。
 
 ## 開發與安全提醒
 
